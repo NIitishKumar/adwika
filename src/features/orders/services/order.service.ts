@@ -4,20 +4,47 @@ import {
   PlaceOrderDto,
   UpdateOrderStatusDto,
 } from '../types/order.types';
+import {
+  QueryAdminOrderDto,
+  UpdateAdminOrderDto,
+  UpdateAdminOrderTrackingDto,
+  UpdateAdminOrderPaymentDto,
+  CancelAdminOrderDto,
+  AdminOrdersListResponse,
+  AdminOrdersAnalyticsResponse,
+} from '@/features/admin/types/adminOrder.types';
+import { adminOrderService } from '@/features/admin/services/adminOrder.service';
 
-function normalizeOrder(raw: any): Order {
+export function normalizeOrder(raw: any): Order {
   if (!raw) {
     throw new Error('Order data is missing or invalid.');
   }
 
   const shippingAddr = raw.shippingAddress || raw.shipping_address || {};
+  const customerDoc = raw.customer || raw.user || (raw.userId && typeof raw.userId === 'object' ? raw.userId : null);
 
   return {
     id: String(raw.id || raw._id || raw.uniqueId || ''),
     _id: raw._id,
     uniqueId: raw.uniqueId,
     orderNumber: raw.orderNumber || raw.order_number || `ADW-${raw.id || 'ORDER'}`,
-    userId: raw.userId || raw.user_id,
+    userId: typeof raw.userId === 'string' ? raw.userId : customerDoc?.id || customerDoc?._id || raw.user_id,
+    customer: customerDoc
+      ? {
+          id: String(customerDoc.id || customerDoc._id || ''),
+          name: customerDoc.name || shippingAddr.name || 'Valued Patron',
+          email: customerDoc.email || '',
+          phone: customerDoc.phone || shippingAddr.phone || '',
+        }
+      : undefined,
+    user: customerDoc
+      ? {
+          id: String(customerDoc.id || customerDoc._id || ''),
+          name: customerDoc.name || shippingAddr.name || 'Valued Patron',
+          email: customerDoc.email || '',
+          phone: customerDoc.phone || shippingAddr.phone || '',
+        }
+      : undefined,
     items: Array.isArray(raw.items)
       ? raw.items.map((it: any) => ({
           productId: it.productId || it.product_id || it.product?._id || it.product?.id,
@@ -40,9 +67,12 @@ function normalizeOrder(raw: any): Order {
           customizationNotes: it.customizationNotes || it.customization_notes,
         }))
       : [],
+    itemCount: Number(
+      raw.itemCount ?? raw.item_count ?? (Array.isArray(raw.items) ? raw.items.length : 0)
+    ),
     shippingAddress: {
-      name: shippingAddr.name || 'Valued Patron',
-      phone: shippingAddr.phone || '',
+      name: shippingAddr.name || customerDoc?.name || 'Valued Patron',
+      phone: shippingAddr.phone || customerDoc?.phone || '',
       alternatePhone: shippingAddr.alternatePhone || shippingAddr.alternate_phone,
       addressLine1: shippingAddr.addressLine1 || shippingAddr.address_line1 || shippingAddr.address || '',
       addressLine2: shippingAddr.addressLine2 || shippingAddr.address_line2,
@@ -61,8 +91,15 @@ function normalizeOrder(raw: any): Order {
     orderStatus: (raw.orderStatus || raw.order_status || 'CONFIRMED') as any,
     paymentStatus: (raw.paymentStatus || raw.payment_status || 'PENDING') as any,
     paymentMethod: (raw.paymentMethod || raw.payment_method || 'COD') as any,
+    trackingNumber: raw.trackingNumber || raw.tracking_number,
+    courierPartner: raw.courierPartner || raw.courier_partner,
+    trackingUrl: raw.trackingUrl || raw.tracking_url,
+    paymentTransactionId: raw.paymentTransactionId || raw.payment_transaction_id,
+    adminNotes: raw.adminNotes || raw.admin_notes,
     cancellationReason: raw.cancellationReason || raw.cancellation_reason,
     cancelledAt: raw.cancelledAt || raw.cancelled_at,
+    shippedAt: raw.shippedAt || raw.shipped_at,
+    deliveredAt: raw.deliveredAt || raw.delivered_at,
     createdAt: raw.createdAt || raw.created_at || new Date().toISOString(),
     updatedAt: raw.updatedAt || raw.updated_at,
   };
@@ -210,23 +247,79 @@ export const orderService = {
   },
 
   /**
-   * PATCH /api/v1/orders/:id/status
-   * Updates orderStatus & paymentStatus (Admin)
+   * PATCH /api/v1/orders/:id/status (or /admin/orders/:id/status)
+   * Updates orderStatus & paymentStatus
    */
   async updateOrderStatus(orderId: string, dto: UpdateOrderStatusDto): Promise<Order> {
-    const res = await authFetch(`${API_BASE_URL}/orders/${orderId}/status`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(dto),
-    });
+    try {
+      return await adminOrderService.updateStatus(orderId, dto);
+    } catch {
+      // Fallback to customer/standard orders endpoint
+      const res = await authFetch(`${API_BASE_URL}/orders/${orderId}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(dto),
+      });
 
-    if (!res.ok) {
-      const errData = await res.json().catch(() => null);
-      throw new Error(errData?.message || 'Failed to update order status.');
+      if (!res.ok) {
+        const errData = await res.json().catch(() => null);
+        throw new Error(errData?.message || 'Failed to update order status.');
+      }
+
+      const data = await res.json();
+      const candidate = data.data?.data || data.data || data;
+      return normalizeOrder(candidate);
     }
+  },
 
-    const data = await res.json();
-    const candidate = data.data?.data || data.data || data;
-    return normalizeOrder(candidate);
+  // ==========================================
+  // Administrative Order APIs
+  // ==========================================
+
+  /**
+   * GET /api/v1/admin/orders
+   * findAll → orderService.getAllOrdersAdmin
+   */
+  async getAllOrdersAdmin(params?: QueryAdminOrderDto): Promise<AdminOrdersListResponse> {
+    return adminOrderService.getAll(params);
+  },
+
+  /**
+   * PATCH /api/v1/admin/orders/:id
+   * update → orderService.updateOrderAdmin
+   */
+  async updateOrderAdmin(id: string, dto: UpdateAdminOrderDto): Promise<Order> {
+    return adminOrderService.update(id, dto);
+  },
+
+  /**
+   * PATCH /api/v1/admin/orders/:id/tracking
+   * updateTracking → orderService.updateTracking
+   */
+  async updateTracking(id: string, dto: UpdateAdminOrderTrackingDto): Promise<Order> {
+    return adminOrderService.updateTracking(id, dto);
+  },
+
+  /**
+   * PATCH /api/v1/admin/orders/:id/payment
+   * updatePayment → orderService.updatePayment
+   */
+  async updatePayment(id: string, dto: UpdateAdminOrderPaymentDto): Promise<Order> {
+    return adminOrderService.updatePayment(id, dto);
+  },
+
+  /**
+   * PATCH /api/v1/admin/orders/:id/cancel
+   * cancelOrder → orderService.cancelOrder (admin)
+   */
+  async cancelOrderAdmin(id: string, dto?: CancelAdminOrderDto | string): Promise<Order> {
+    return adminOrderService.cancelOrder(id, dto);
+  },
+
+  /**
+   * GET /api/v1/admin/orders/analytics
+   */
+  async getAnalyticsAdmin(): Promise<AdminOrdersAnalyticsResponse> {
+    return adminOrderService.getAnalytics();
   },
 };

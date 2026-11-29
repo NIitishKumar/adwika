@@ -22,6 +22,7 @@ import { useCartStore } from '@/stores';
 import { isLoggedIn } from '@/config/auth.config';
 import { AddressSelector, UserAddress } from '@/features/address';
 import { orderService, Order, PaymentMethod, OrderAddress } from '@/features/orders';
+import { useRazorpay, PaymentCancelledError } from '@/features/payments';
 import { showToast } from '@/config/toast.config';
 
 type CartStep = 'bag' | 'address' | 'confirmation';
@@ -52,6 +53,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const [confirmedAddressSnapshot, setConfirmedAddressSnapshot] = useState<UserAddress | OrderAddress | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('COD');
   const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(null);
+  const { initiatePayment, isProcessing: isPaymentProcessing } = useRazorpay();
 
   const handleSelectAddress = useCallback((addr: UserAddress | null) => {
     setSelectedAddress(addr);
@@ -133,23 +135,51 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         paymentMethod,
       });
 
-      setConfirmedOrder(order);
-      setConfirmedOrderRef(order.orderNumber);
-      setConfirmedAddressSnapshot(order.shippingAddress || selectedAddress);
+      let finalOrder: Order = order;
+
+      if (paymentMethod !== 'COD') {
+        const orderId = order.id || order._id || '';
+        const verified = await initiatePayment({
+          orderId,
+          prefill: {
+            name: selectedAddress.name,
+            contact: selectedAddress.phone,
+          },
+        });
+
+        finalOrder = {
+          ...order,
+          orderStatus: (verified.orderStatus as Order['orderStatus']) || 'CONFIRMED',
+          paymentStatus: (verified.paymentStatus as Order['paymentStatus']) || 'PAID',
+          paymentTransactionId: verified.paymentTransactionId,
+        };
+      }
+
+      setConfirmedOrder(finalOrder);
+      setConfirmedOrderRef(finalOrder.orderNumber);
+      setConfirmedAddressSnapshot(finalOrder.shippingAddress || selectedAddress);
       setStep('confirmation');
       await clearCart();
       showToast({
         type: 'success',
-        title: 'Consignment Reserved',
-        message: `Order #${order.orderNumber} placed successfully.`,
+        title: paymentMethod !== 'COD' ? 'Payment Verified & Reserved' : 'Consignment Reserved',
+        message: `Order #${finalOrder.orderNumber} placed successfully.`,
       });
     } catch (err: any) {
-      console.error('Failed to place order:', err);
-      showToast({
-        type: 'error',
-        title: 'Order Failed',
-        message: err?.message || 'Could not place order. Please try again.',
-      });
+      if (err instanceof PaymentCancelledError) {
+        showToast({
+          type: 'error',
+          title: 'Payment Cancelled',
+          message: 'Payment was cancelled before completion. Please try again.',
+        });
+      } else {
+        console.error('Failed to place order:', err);
+        showToast({
+          type: 'error',
+          title: 'Order Failed',
+          message: err?.message || 'Could not place order. Please try again.',
+        });
+      }
     } finally {
       setIsCheckingOut(false);
     }
@@ -649,11 +679,15 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     variant="filled"
                     size="lg"
                     onClick={handleConfirmReservation}
-                    isLoading={isCheckingOut}
+                    isLoading={isCheckingOut || isPaymentProcessing}
                     disabled={!selectedAddress}
                     className="w-full flex items-center justify-center gap-2 py-4 uppercase tracking-widest text-xs"
                   >
-                    <span>Confirm & Reserve Consignment</span>
+                    <span>
+                      {paymentMethod === 'COD'
+                        ? 'Confirm & Reserve Consignment'
+                        : 'Proceed to Razorpay Payment'}
+                    </span>
                     <ArrowRight size={14} />
                   </Button>
 

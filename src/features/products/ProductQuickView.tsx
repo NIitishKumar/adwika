@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Modal, Button } from '@/components/ui';
 import { Product, CurrencyConfig, CartItem } from '@/types';
-import { Sparkles, Check, Heart, Loader2, Bell } from 'lucide-react';
+import { Sparkles, Check, Heart, Loader2, Bell, ShoppingBag } from 'lucide-react';
 import { productVariantService } from '@/features/admin/services/productVariant.service';
 import { ProductVariant } from '@/features/admin/types/productVariant.types';
 import { useCartStore } from '@/stores';
@@ -368,10 +368,12 @@ export const ProductQuickView: React.FC<ProductQuickViewProps> = ({
             {hasVariants && availableSizes.length > 0 && (
               <div className="mb-6">
                 <div className="flex justify-between items-center text-xs mb-2.5">
-                  <span className="uppercase tracking-widest text-neutral-400 text-[10px]">
-                    Select Size {selectedSize && <span className="text-white font-medium">({selectedSize})</span>}
+                  <span className="uppercase tracking-widest text-neutral-400 text-[10px] font-mono">
+                    Select Size {selectedSize && <span className="text-[#c9a87c] font-semibold">({selectedSize})</span>}
                   </span>
-                  <span className="text-neutral-500 underline text-[10px] cursor-pointer">Bespoke Fit Guide</span>
+                  <span className="text-neutral-500 hover:text-neutral-300 transition-colors underline text-[10px] cursor-pointer">
+                    Bespoke Fit Guide
+                  </span>
                 </div>
                 <div className="flex gap-2 flex-wrap">
                   {availableSizes.map((sz) => {
@@ -387,16 +389,17 @@ export const ProductQuickView: React.FC<ProductQuickViewProps> = ({
                     return (
                       <button
                         key={sz}
+                        type="button"
                         disabled={isSzOut}
                         onClick={() => handleSizeChange(sz)}
-                        className={`flex-1 py-2 px-3 text-xs uppercase tracking-wider border transition-all cursor-pointer ${
+                        className={`min-w-[48px] px-3 h-10 flex items-center justify-center text-xs uppercase tracking-wider font-mono rounded-sm border transition-all cursor-pointer ${
                           isSelected
-                            ? 'border-white bg-white text-black font-semibold'
+                            ? 'border-[#c9a87c] bg-[#1a1714] text-[#c9a87c] ring-1 ring-[#c9a87c]/60 font-semibold shadow-md'
                             : isSzOut
                             ? 'border-neutral-900 bg-neutral-900/40 text-neutral-600 line-through cursor-not-allowed'
                             : !isAvailableInColor
                             ? 'border-neutral-800/60 bg-neutral-900/20 text-neutral-500 hover:border-neutral-700'
-                            : 'border-neutral-800 text-neutral-400 hover:border-neutral-600 hover:text-white'
+                            : 'border-neutral-800 bg-[#121110] text-neutral-300 hover:border-[#c9a87c]/60 hover:text-white'
                         }`}
                       >
                         {sz}
@@ -425,29 +428,37 @@ export const ProductQuickView: React.FC<ProductQuickViewProps> = ({
 
           {/* Add to Bag CTA */}
           <div className="pt-6 mt-6 border-t border-neutral-800 space-y-2.5">
-            <Button
-              variant="filled"
-              size="lg"
+            <button
+              type="button"
               onClick={handleAdd}
               disabled={addedSuccess || isOutOfStock || isAdding || !hasVariants}
-              isLoading={isAdding}
-              className={`w-full flex items-center justify-center gap-2 ${
+              className={`w-full py-3.5 rounded-sm uppercase tracking-[0.15em] font-serif text-xs font-semibold transition-all duration-300 flex items-center justify-center gap-2 select-none cursor-pointer ${
                 isOutOfStock || !hasVariants
-                  ? 'opacity-60 cursor-not-allowed bg-neutral-900 border border-neutral-800 text-neutral-400 hover:bg-neutral-900 hover:text-neutral-400'
-                  : ''
+                  ? 'bg-neutral-900 text-neutral-500 border border-neutral-800 cursor-not-allowed'
+                  : addedSuccess
+                  ? 'bg-emerald-600 text-white border border-emerald-500'
+                  : 'bg-[#c9a87c] hover:bg-[#d6b589] active:bg-[#ba9667] text-neutral-950 shadow-md shadow-[#c9a87c]/20 hover:scale-[1.005]'
               }`}
             >
-              {addedSuccess ? (
+              {isAdding ? (
                 <>
-                  <Check size={16} />
-                  <span>Added To Bag</span>
+                  <Loader2 size={15} className="animate-spin text-neutral-950" />
+                  <span>Reserving Garment...</span>
+                </>
+              ) : addedSuccess ? (
+                <>
+                  <Check size={15} className="text-white" />
+                  <span>Reserved In Your Bag</span>
                 </>
               ) : isOutOfStock || !hasVariants ? (
                 <span>Out of Stock</span>
               ) : (
-                <span>Add To Bag — {formatPrice(currentPrice)}</span>
+                <>
+                  <ShoppingBag size={15} className="text-neutral-950" />
+                  <span>Add To Bag — {formatPrice(currentPrice)}</span>
+                </>
               )}
-            </Button>
+            </button>
 
             {/* Notify Me When Available Button (shown when out of stock) */}
             {(isOutOfStock || !hasVariants) && (

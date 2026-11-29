@@ -34,6 +34,8 @@ export * from './pages/product-variant';
 export * from './types/productVariant.types';
 export * from './schemas/productVariant.schema';
 export * from './services/productVariant.service';
+export * from './types/adminOrder.types';
+export * from './services/adminOrder.service';
 export * from './utils/colorHelper';
 export * from './components/common/AdminToast';
 export * from './components/common/ImageUploadField';

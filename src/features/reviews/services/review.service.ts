@@ -92,11 +92,26 @@ function normalizeStats(stats: any, fallbackReviews: ProductReview[]): ReviewSta
     });
   }
 
-  // 3. Resolve final distribution: If backend returned valid non-zero distribution counts, use it.
-  // Otherwise, fallback to the distribution computed from the actual reviews list.
-  const finalDistribution = hasExtractedNonZero ? extractedDistribution : computedDistribution;
+  // 3. Resolve final distribution:
+  // If fallback reviews list is populated and has more reviews than extracted distribution,
+  // the client-side calculated distribution from live reviews is strictly more accurate.
+  const extractedSum =
+    extractedDistribution[1] +
+    extractedDistribution[2] +
+    extractedDistribution[3] +
+    extractedDistribution[4] +
+    extractedDistribution[5];
 
-  const distSum =
+  let finalDistribution =
+    hasExtractedNonZero && extractedSum >= computedTotal
+      ? extractedDistribution
+      : computedTotal > 0
+      ? computedDistribution
+      : hasExtractedNonZero
+      ? extractedDistribution
+      : { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+
+  let distSum =
     finalDistribution[1] +
     finalDistribution[2] +
     finalDistribution[3] +
@@ -122,6 +137,13 @@ function normalizeStats(stats: any, fallbackReviews: ProductReview[]): ReviewSta
     } else {
       averageRating = computedAverage;
     }
+  }
+
+  // Final safety: If there are total reviews but distribution sum is still 0,
+  // allocate count to the average rating star so bars are never all 0%
+  if (distSum === 0 && totalReviews > 0) {
+    const star = Math.min(5, Math.max(1, Math.round(averageRating || 5))) as 1 | 2 | 3 | 4 | 5;
+    finalDistribution = { ...finalDistribution, [star]: totalReviews };
   }
 
   return {

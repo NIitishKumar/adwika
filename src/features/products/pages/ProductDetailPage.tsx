@@ -62,6 +62,9 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   const [isNotifyModalOpen, setIsNotifyModalOpen] = useState(false);
   const [openAccordion, setOpenAccordion] = useState<string | null>('craft');
   const [isZoomOpen, setIsZoomOpen] = useState<boolean>(false);
+  const [isFitGuideOpen, setIsFitGuideOpen] = useState<boolean>(false);
+  const [fitUnit, setFitUnit] = useState<'in' | 'cm'>('in');
+  const [dbProductId, setDbProductId] = useState<string>('');
 
   const addItemToCart = useCartStore((state) => state.addItem);
 
@@ -105,12 +108,21 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
       }
 
       // 2. Fetch product variants from API: GET /api/v1/product-variants?productId=:id
-      const targetProductId = p.id || p.productId || p.uniqueId || id;
+      const targetProductId = p.id || p.productId || p.uniqueId || (p as any)._id || id;
+      setDbProductId(targetProductId);
       setIsLoadingVariants(true);
       try {
         const variantRes = await productVariantService.getAll(targetProductId);
         if (variantRes.data && variantRes.data.length > 0) {
           setVariants(variantRes.data);
+
+          // Add any images attached to variants to gallery
+          variantRes.data.forEach((v) => {
+            const vImg = (v as any).imageUrl || (v as any).image;
+            if (vImg && !images.includes(vImg)) {
+              images.push(vImg);
+            }
+          });
 
           // Auto-select initial variant's color and size
           const firstActive = variantRes.data.find((v) => v.isActive) || variantRes.data[0];
@@ -341,6 +353,12 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
       if (newSize) {
         setSelectedSize(newSize);
       }
+
+      // Switch active image to variant image if available
+      const vImg = (targetVariant as any).imageUrl || (targetVariant as any).image;
+      if (vImg) {
+        setActiveImage(vImg);
+      }
     }
   };
 
@@ -459,7 +477,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           {/* Left Gallery (6 columns on desktop, centered luxury presentation) */}
           <div className="lg:col-span-6 flex flex-col items-center w-full">
             {/* Main Showcase Image Card - Resized to Small / Compact */}
-            <div className="relative w-full max-w-[460px] aspect-[3/4] bg-neutral-900 overflow-hidden border border-neutral-800 rounded-sm shadow-2xl group select-none">
+            <div className="relative w-full max-w-[400px] aspect-[3/4] bg-neutral-900 overflow-hidden border border-neutral-800 rounded-sm shadow-2xl group select-none">
               <img
                 src={activeImage || product.image}
                 alt={product.name}
@@ -535,7 +553,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
             {/* List of Product Images (Thumbnails Gallery below main image) - Rendered when multiple angles available */}
             {galleryImages.length > 1 && (
-              <div className="w-full max-w-[460px] mt-4">
+              <div className="w-full max-w-[400px] mt-4">
                 <div className="flex items-center justify-between pb-1.5 mb-2.5 border-b border-neutral-900 text-xs">
                   <span className="text-[10px] uppercase font-mono tracking-widest text-[#c9a87c] flex items-center gap-1.5">
                     <span>Perspectives & Details</span>
@@ -599,7 +617,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             )}
 
             {/* Atelier Trust Markers Strip */}
-            <div className="w-full max-w-[460px] mt-4 pt-4 border-t border-neutral-900 grid grid-cols-3 gap-2 text-center">
+            <div className="w-full max-w-[400px] mt-4 pt-4 border-t border-neutral-900 grid grid-cols-3 gap-2 text-center">
               <div className="flex flex-col items-center p-2.5 rounded bg-[#0f0e0d] border border-neutral-900/80">
                 <Award size={15} className="text-[#c9a87c] mb-1.5" />
                 <span className="text-[10px] uppercase font-mono tracking-wider text-neutral-300 font-medium">Pure Handloom</span>
@@ -744,9 +762,13 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   <span className="uppercase tracking-widest text-neutral-300 text-[10px] font-mono">
                     Select Size {selectedSize && <span className="text-[#c9a87c] font-semibold">({selectedSize})</span>}
                   </span>
-                  <span className="text-neutral-500 hover:text-neutral-300 transition-colors underline text-[10px] cursor-pointer">
+                  <button
+                    type="button"
+                    onClick={() => setIsFitGuideOpen(true)}
+                    className="text-neutral-400 hover:text-[#c9a87c] transition-colors underline text-[10px] cursor-pointer"
+                  >
                     Fit Consultation
-                  </span>
+                  </button>
                 </div>
                 <div className="flex gap-2.5 flex-wrap">
                   {availableSizes.map((sz) => {
@@ -904,7 +926,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
         {/* Patron Reviews & Appraisals Section */}
         <ProductReviewsSection
-          productId={product?.id || id || ''}
+          productId={dbProductId || product?.id || id || ''}
           productName={product?.name}
           onOpenAuthModal={() => {
             window.dispatchEvent(new CustomEvent('adwika:open-account-modal'));
@@ -936,7 +958,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
       <NotifyMeModal
         isOpen={isNotifyModalOpen}
         onClose={() => setIsNotifyModalOpen(false)}
-        productId={product?.id || id || ''}
+        productId={dbProductId || product?.id || id || ''}
         variantId={activeVariant?.id || activeVariant?.uniqueId}
         productName={product?.name || 'Heirloom Garment'}
         variantDetails={{
@@ -1003,6 +1025,172 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               <span className="text-[#c9a87c]">
                 Angle {currentImageIndex + 1} of {galleryImages.length}
               </span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Bespoke Fit Consultation & Sizing Modal */}
+      {isFitGuideOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 backdrop-blur-sm animate-fadeIn select-none"
+          onClick={() => setIsFitGuideOpen(false)}
+        >
+          <div
+            className="relative w-full max-w-2xl bg-[#0f0e0d] border border-neutral-800 rounded-sm shadow-2xl p-6 sm:p-8 animate-scaleIn text-left"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setIsFitGuideOpen(false)}
+              className="absolute top-5 right-5 p-2 rounded-full text-neutral-400 hover:text-white hover:bg-neutral-900 transition-colors cursor-pointer"
+              aria-label="Close fit consultation"
+            >
+              <X size={18} />
+            </button>
+
+            <div className="flex items-center justify-between pb-4 mb-6 border-b border-neutral-800">
+              <div>
+                <span className="text-[10px] uppercase font-mono tracking-widest text-[#c9a87c] block">
+                  Atelier Sizing Guide
+                </span>
+                <h3 className="font-serif text-2xl uppercase tracking-wider text-white mt-1">
+                  Bespoke Fit Consultation
+                </h3>
+              </div>
+
+              {/* Unit Toggle: IN / CM */}
+              <div className="inline-flex rounded border border-neutral-800 bg-[#161413] p-0.5 text-xs font-mono mr-8">
+                <button
+                  type="button"
+                  onClick={() => setFitUnit('in')}
+                  className={`px-3 py-1 rounded transition-colors cursor-pointer ${
+                    fitUnit === 'in'
+                      ? 'bg-[#c9a87c] text-neutral-950 font-bold'
+                      : 'text-neutral-400 hover:text-white'
+                  }`}
+                >
+                  Inches
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFitUnit('cm')}
+                  className={`px-3 py-1 rounded transition-colors cursor-pointer ${
+                    fitUnit === 'cm'
+                      ? 'bg-[#c9a87c] text-neutral-950 font-bold'
+                      : 'text-neutral-400 hover:text-white'
+                  }`}
+                >
+                  CM
+                </button>
+              </div>
+            </div>
+
+            {/* Sizing Measurement Table */}
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs font-mono">
+                <thead>
+                  <tr className="border-b border-neutral-800 text-[11px] text-neutral-400 uppercase tracking-wider">
+                    <th className="pb-3 font-medium">Size</th>
+                    <th className="pb-3 font-medium">Bust</th>
+                    <th className="pb-3 font-medium">Waist</th>
+                    <th className="pb-3 font-medium">Hip</th>
+                    <th className="pb-3 font-medium">Shoulder</th>
+                    <th className="pb-3 font-medium">Garment Length</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-neutral-900 text-neutral-300">
+                  {[
+                    {
+                      size: 'XS',
+                      bust: fitUnit === 'in' ? '32 - 34"' : '81 - 86 cm',
+                      waist: fitUnit === 'in' ? '26 - 28"' : '66 - 71 cm',
+                      hip: fitUnit === 'in' ? '36 - 38"' : '91 - 96 cm',
+                      shoulder: fitUnit === 'in' ? '14.0"' : '35.5 cm',
+                      length: fitUnit === 'in' ? '44.0"' : '112 cm',
+                    },
+                    {
+                      size: 'S',
+                      bust: fitUnit === 'in' ? '34 - 36"' : '86 - 91 cm',
+                      waist: fitUnit === 'in' ? '28 - 30"' : '71 - 76 cm',
+                      hip: fitUnit === 'in' ? '38 - 40"' : '96 - 101 cm',
+                      shoulder: fitUnit === 'in' ? '14.5"' : '37 cm',
+                      length: fitUnit === 'in' ? '44.5"' : '113 cm',
+                    },
+                    {
+                      size: 'M',
+                      bust: fitUnit === 'in' ? '36 - 38"' : '91 - 96 cm',
+                      waist: fitUnit === 'in' ? '30 - 32"' : '76 - 81 cm',
+                      hip: fitUnit === 'in' ? '40 - 42"' : '101 - 106 cm',
+                      shoulder: fitUnit === 'in' ? '15.0"' : '38 cm',
+                      length: fitUnit === 'in' ? '45.0"' : '114 cm',
+                    },
+                    {
+                      size: 'L',
+                      bust: fitUnit === 'in' ? '38 - 40"' : '96 - 101 cm',
+                      waist: fitUnit === 'in' ? '32 - 34"' : '81 - 86 cm',
+                      hip: fitUnit === 'in' ? '42 - 44"' : '106 - 111 cm',
+                      shoulder: fitUnit === 'in' ? '15.5"' : '39.5 cm',
+                      length: fitUnit === 'in' ? '45.5"' : '115 cm',
+                    },
+                    {
+                      size: 'XL',
+                      bust: fitUnit === 'in' ? '40 - 42"' : '101 - 106 cm',
+                      waist: fitUnit === 'in' ? '34 - 36"' : '86 - 91 cm',
+                      hip: fitUnit === 'in' ? '44 - 46"' : '111 - 116 cm',
+                      shoulder: fitUnit === 'in' ? '16.0"' : '40.5 cm',
+                      length: fitUnit === 'in' ? '46.0"' : '117 cm',
+                    },
+                    {
+                      size: 'XXL',
+                      bust: fitUnit === 'in' ? '42 - 44"' : '106 - 112 cm',
+                      waist: fitUnit === 'in' ? '36 - 38"' : '91 - 96 cm',
+                      hip: fitUnit === 'in' ? '46 - 48"' : '116 - 122 cm',
+                      shoulder: fitUnit === 'in' ? '16.5"' : '42 cm',
+                      length: fitUnit === 'in' ? '46.5"' : '118 cm',
+                    },
+                  ].map((row) => {
+                    const isCurrent = selectedSize === row.size;
+                    return (
+                      <tr
+                        key={row.size}
+                        className={`transition-colors ${
+                          isCurrent
+                            ? 'bg-[#1e1a17] text-[#c9a87c] font-semibold'
+                            : 'hover:bg-neutral-900/40'
+                        }`}
+                      >
+                        <td className="py-3 font-bold text-white flex items-center gap-1.5">
+                          <span>{row.size}</span>
+                          {isCurrent && (
+                            <span className="text-[9px] px-1.5 py-0.2 rounded bg-[#c9a87c]/20 text-[#c9a87c] font-mono">
+                              Selected
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3">{row.bust}</td>
+                        <td className="py-3">{row.waist}</td>
+                        <td className="py-3">{row.hip}</td>
+                        <td className="py-3">{row.shoulder}</td>
+                        <td className="py-3">{row.length}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="mt-6 pt-4 border-t border-neutral-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-neutral-400 font-sans">
+              <p className="leading-relaxed">
+                Hand-tailored according to classical Indian handloom drape standards. If between measurements, we recommend choosing one size up for a comfortable, bespoke silhouette.
+              </p>
+              <button
+                type="button"
+                onClick={() => setIsFitGuideOpen(false)}
+                className="self-end sm:self-auto shrink-0 px-4 py-2 rounded bg-neutral-900 text-neutral-200 hover:text-white border border-neutral-800 text-xs font-mono uppercase cursor-pointer"
+              >
+                Close Guide
+              </button>
             </div>
           </div>
         </div>

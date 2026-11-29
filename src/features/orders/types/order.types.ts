@@ -1,6 +1,12 @@
-export type OrderStatus = 'CONFIRMED' | 'PROCESSING' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED';
+export type OrderStatus =
+  | 'PENDING'
+  | 'CONFIRMED'
+  | 'PROCESSING'
+  | 'SHIPPED'
+  | 'DELIVERED'
+  | 'CANCELLED';
 
-export type PaymentStatus = 'PENDING' | 'PAID' | 'FAILED';
+export type PaymentStatus = 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED';
 
 export type PaymentMethod = 'COD' | 'ONLINE' | 'UPI' | 'CARD' | 'NETBANKING';
 
@@ -34,13 +40,24 @@ export interface OrderAddress {
   addressType?: string;
 }
 
+export interface OrderCustomer {
+  id?: string;
+  _id?: string;
+  name?: string;
+  email?: string;
+  phone?: string;
+}
+
 export interface Order {
   id: string;
   _id?: string;
   uniqueId?: string;
   orderNumber: string;
   userId?: string;
+  customer?: OrderCustomer;
+  user?: OrderCustomer;
   items: OrderItem[];
+  itemCount?: number;
   shippingAddress: OrderAddress;
   subtotal: number;
   shippingFee: number;
@@ -50,8 +67,15 @@ export interface Order {
   orderStatus: OrderStatus;
   paymentStatus: PaymentStatus;
   paymentMethod: PaymentMethod;
+  trackingNumber?: string;
+  courierPartner?: string;
+  trackingUrl?: string;
+  paymentTransactionId?: string;
+  adminNotes?: string;
   cancellationReason?: string;
   cancelledAt?: string;
+  shippedAt?: string;
+  deliveredAt?: string;
   createdAt: string;
   updatedAt?: string;
 }
@@ -81,4 +105,6 @@ export interface CancelOrderDto {
 export interface UpdateOrderStatusDto {
   orderStatus: OrderStatus;
   paymentStatus?: PaymentStatus;
+  paymentTransactionId?: string;
+  cancellationReason?: string;
 }

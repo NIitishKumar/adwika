@@ -1,12 +1,13 @@
-import React from 'react';
-import { ReviewStats } from '../types/review.types';
+import React, { useMemo } from 'react';
+import { ReviewStats, ProductReview } from '../types/review.types';
 import { RatingStars } from './RatingStars';
 import { Button } from '@/components/ui';
-import { Award, PenLine, LogIn } from 'lucide-react';
+import { Award, PenLine, LogIn, X } from 'lucide-react';
 import { showToast } from '@/config/toast.config';
 
 interface ReviewStatsSummaryProps {
   stats: ReviewStats;
+  reviews?: ProductReview[];
   onOpenWriteModal: () => void;
   isLoggedIn: boolean;
   selectedRating?: number | null;
@@ -15,6 +16,7 @@ interface ReviewStatsSummaryProps {
 
 export const ReviewStatsSummary: React.FC<ReviewStatsSummaryProps> = ({
   stats,
+  reviews,
   onOpenWriteModal,
   isLoggedIn,
   selectedRating,
@@ -22,23 +24,74 @@ export const ReviewStatsSummary: React.FC<ReviewStatsSummaryProps> = ({
 }) => {
   const { averageRating, totalReviews, distribution } = stats;
 
-  const distributionSum =
-    (distribution[1] || 0) +
-    (distribution[2] || 0) +
-    (distribution[3] || 0) +
-    (distribution[4] || 0) +
-    (distribution[5] || 0);
+  // Dynamically reconcile distribution with zero risk of showing 0% when reviews exist
+  const effectiveDistribution = useMemo(() => {
+    const dist: Record<1 | 2 | 3 | 4 | 5, number> = {
+      1: Number(distribution?.[1] || 0),
+      2: Number(distribution?.[2] || 0),
+      3: Number(distribution?.[3] || 0),
+      4: Number(distribution?.[4] || 0),
+      5: Number(distribution?.[5] || 0),
+    };
 
-  const effectiveTotal = Math.max(totalReviews, distributionSum);
+    const distSum = dist[1] + dist[2] + dist[3] + dist[4] + dist[5];
+
+    // Priority 1: If reviews array is present and distribution sum is less than reviews count,
+    // recalculate directly from the actual loaded reviews
+    if (reviews && reviews.length > 0 && distSum < reviews.length) {
+      const computed: Record<1 | 2 | 3 | 4 | 5, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+      reviews.forEach((r) => {
+        const raw = Number(r.rating);
+        const star = Math.min(5, Math.max(1, Math.round(isNaN(raw) ? 5 : raw))) as 1 | 2 | 3 | 4 | 5;
+        computed[star] = (computed[star] || 0) + 1;
+      });
+      return computed;
+    }
+
+    // Priority 2: If distribution sum is 0 but we have total reviews and an average rating,
+    // gracefully assign the count to the rounded average star rating
+    if (distSum === 0 && (totalReviews > 0 || (reviews && reviews.length > 0))) {
+      const activeTotal = totalReviews || reviews?.length || 1;
+      const targetStar = Math.min(5, Math.max(1, Math.round(averageRating || 5))) as 1 | 2 | 3 | 4 | 5;
+      dist[targetStar] = activeTotal;
+      return dist;
+    }
+
+    return dist;
+  }, [distribution, reviews, totalReviews, averageRating]);
+
+  const effectiveSum =
+    effectiveDistribution[1] +
+    effectiveDistribution[2] +
+    effectiveDistribution[3] +
+    effectiveDistribution[4] +
+    effectiveDistribution[5];
+
+  const effectiveTotal = Math.max(totalReviews, effectiveSum, reviews?.length || 0);
+
+  // Effective score calculation
+  const effectiveAverage = useMemo(() => {
+    if (averageRating > 0) return averageRating;
+    if (effectiveSum > 0) {
+      const weighted =
+        effectiveDistribution[1] * 1 +
+        effectiveDistribution[2] * 2 +
+        effectiveDistribution[3] * 3 +
+        effectiveDistribution[4] * 4 +
+        effectiveDistribution[5] * 5;
+      return Number((weighted / effectiveSum).toFixed(1));
+    }
+    return 5.0;
+  }, [averageRating, effectiveSum, effectiveDistribution]);
 
   return (
-    <div className="bg-[#121113] border border-neutral-800/90 p-6 sm:p-8">
+    <div className="bg-[#121113] border border-neutral-800/90 p-6 sm:p-8 rounded-sm shadow-xl">
       <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
         {/* Left: Overall Score */}
         <div className="md:col-span-4 text-center md:text-left md:border-r border-neutral-800 md:pr-8">
           <div className="flex items-baseline justify-center md:justify-start gap-2">
             <span className="font-serif text-4xl sm:text-5xl font-light text-white tracking-tight">
-              {averageRating > 0 ? averageRating.toFixed(1) : '5.0'}
+              {effectiveAverage.toFixed(1)}
             </span>
             <span className="text-xs font-mono uppercase tracking-widest text-neutral-500">
               / 5.0
@@ -46,26 +99,40 @@ export const ReviewStatsSummary: React.FC<ReviewStatsSummaryProps> = ({
           </div>
 
           <div className="mt-2.5 flex justify-center md:justify-start">
-            <RatingStars rating={averageRating || 5} size={18} />
+            <RatingStars rating={effectiveAverage} size={18} />
           </div>
 
           <p className="text-xs text-neutral-400 mt-2 font-sans">
             Based on{' '}
             <strong className="text-neutral-200 font-mono">
-              {totalReviews} {totalReviews === 1 ? 'patron reflection' : 'patron reflections'}
+              {effectiveTotal} {effectiveTotal === 1 ? 'patron reflection' : 'patron reflections'}
             </strong>
           </p>
 
           <div className="mt-4 pt-4 border-t border-neutral-800/80 flex items-center justify-center md:justify-start gap-2 text-[11px] text-[#c9a87c]">
             <Award size={14} className="shrink-0" />
-            <span className="uppercase tracking-wider font-sans">100% Authentic Handloom Appraisals</span>
+            <span className="uppercase tracking-wider font-sans font-medium">100% Authentic Handloom Appraisals</span>
           </div>
         </div>
 
         {/* Middle: 5-Star Breakdown Bars */}
         <div className="md:col-span-5 space-y-2.5">
+          <div className="flex items-center justify-between text-[11px] text-neutral-400 font-mono uppercase mb-1">
+            <span>Rating Breakdown</span>
+            {selectedRating && onSelectRating && (
+              <button
+                type="button"
+                onClick={() => onSelectRating(null)}
+                className="text-[#c9a87c] hover:underline inline-flex items-center gap-1 cursor-pointer"
+              >
+                <span>Reset filter</span>
+                <X size={11} />
+              </button>
+            )}
+          </div>
+
           {[5, 4, 3, 2, 1].map((stars) => {
-            const count = distribution[stars as 1 | 2 | 3 | 4 | 5] || 0;
+            const count = effectiveDistribution[stars as 1 | 2 | 3 | 4 | 5] || 0;
             const percentage = effectiveTotal > 0 ? Math.round((count / effectiveTotal) * 100) : 0;
             const isSelected = selectedRating === stars;
             const hasReviews = count > 0;
@@ -74,13 +141,13 @@ export const ReviewStatsSummary: React.FC<ReviewStatsSummaryProps> = ({
               <div
                 key={stars}
                 onClick={() => onSelectRating?.(isSelected ? null : stars)}
-                className={`flex items-center gap-3 text-xs p-1 -m-1 rounded transition-colors group ${
+                className={`flex items-center gap-3 text-xs p-1.5 -m-1.5 rounded transition-all group ${
                   onSelectRating ? 'cursor-pointer' : ''
                 } ${
                   isSelected
-                    ? 'bg-neutral-900/90 ring-1 ring-[#c9a87c]/60'
+                    ? 'bg-[#1e1a17] ring-1 ring-[#c9a87c] shadow-md'
                     : onSelectRating && hasReviews
-                    ? 'hover:bg-neutral-900/50'
+                    ? 'hover:bg-neutral-900/60'
                     : ''
                 }`}
                 title={hasReviews && onSelectRating ? `Filter by ${stars}-star reviews (${count})` : undefined}
@@ -107,9 +174,9 @@ export const ReviewStatsSummary: React.FC<ReviewStatsSummaryProps> = ({
                 <span
                   className={`min-w-[62px] text-[11px] font-mono shrink-0 text-left transition-colors ${
                     isSelected
-                      ? 'text-[#c9a87c] font-semibold'
+                      ? 'text-[#c9a87c] font-bold'
                       : hasReviews
-                      ? 'text-neutral-200 font-medium'
+                      ? 'text-neutral-200 font-semibold'
                       : 'text-neutral-500'
                   }`}
                 >
@@ -133,7 +200,7 @@ export const ReviewStatsSummary: React.FC<ReviewStatsSummaryProps> = ({
               variant="outline"
               size="md"
               onClick={onOpenWriteModal}
-              className="w-full sm:w-auto flex items-center justify-center gap-2 border-[#3d332a] text-[#c9a87c] hover:bg-[#1a1714] text-xs py-2.5 px-5 uppercase tracking-widest cursor-pointer"
+              className="w-full sm:w-auto flex items-center justify-center gap-2 border-[#3d332a] text-[#c9a87c] hover:bg-[#1a1714] text-xs py-2.5 px-5 uppercase tracking-widest cursor-pointer shadow-sm"
             >
               <PenLine size={14} />
               <span>Write an Appraisal</span>

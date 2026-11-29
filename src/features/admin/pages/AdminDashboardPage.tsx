@@ -9,6 +9,7 @@ import {
   FolderTree,
   FolderGit2,
   Tag,
+  Package,
   ArrowRight,
   CheckCircle2,
   Sparkles,
@@ -20,6 +21,12 @@ export const AdminDashboardPage: React.FC = () => {
   const { isLight } = useAdminTheme();
 
   const modules = [
+    {
+      to: '/admin/orders',
+      title: 'Orders & Consignments',
+      description: 'Patron order fulfillment, courier tracking dispatch, payment settlements, and cancel restock.',
+      icon: Package,
+    },
     {
       to: '/admin/product-categories',
       title: 'Categories',

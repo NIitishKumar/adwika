@@ -155,6 +155,7 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
       {/* Review Aggregate Summary Bar */}
       <ReviewStatsSummary
         stats={stats}
+        reviews={reviews}
         onOpenWriteModal={handleOpenWriteModal}
         isLoggedIn={isUserLoggedIn}
         selectedRating={selectedRating}

@@ -17,7 +17,7 @@ import { UnsubscribePage } from '@/features/stock-notifications';
 import { Product, RegionOption } from '@/types';
 import { REGIONS, CURRENCY_RATES } from '@/data/products';
 import { getCurrentUser, clearAuthSession, isLoggedIn } from '@/config/auth.config';
-import { useCartStore } from '@/stores';
+import { useCartStore, useThemeStore } from '@/stores';
 
 const AppContent: React.FC = () => {
   const navigate = useNavigate();
@@ -97,9 +97,28 @@ const AppContent: React.FC = () => {
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
 
   const activeCurrency = CURRENCY_RATES[currentRegion.currency];
+  const isHomePage = location.pathname === '/';
+  const storefrontTheme = useThemeStore((state) => state.theme);
+  const isStorefrontLight = !isAdmin && !isHomePage && storefrontTheme === 'light';
+
+  React.useEffect(() => {
+    if (isStorefrontLight) {
+      document.body.style.backgroundColor = '#faf8f5';
+      document.body.style.color = '#1c1917';
+    } else {
+      document.body.style.backgroundColor = '#080808';
+      document.body.style.color = '#f6f4ee';
+    }
+  }, [isStorefrontLight]);
 
   return (
-    <div className="min-h-screen bg-adwika-black text-neutral-100 flex flex-col font-sans selection:bg-adwika-sand selection:text-black">
+    <div
+      className={
+        isStorefrontLight
+          ? 'storefront-light min-h-screen bg-[#faf8f5] text-neutral-900 flex flex-col font-sans selection:bg-[#54382c] selection:text-white transition-colors duration-200'
+          : 'min-h-screen bg-adwika-black text-neutral-100 flex flex-col font-sans selection:bg-adwika-sand selection:text-black transition-colors duration-200'
+      }
+    >
       {/* Top Navigation - shown on storefront */}
       {!isAdmin && !isCartPage && (
         <Navbar

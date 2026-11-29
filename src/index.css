@@ -501,3 +501,277 @@
   color: #c9a87c !important;
   opacity: 0.15 !important;
 }
+
+/* Light-mode compatibility for all Admin Icons & Icon Action Buttons */
+.admin-portal-white .hover\:bg-\[\#25201b\]:hover,
+.admin-portal-white .hover\:bg-\[\#24201c\]:hover,
+.admin-portal-white .hover\:bg-\[\#1a1816\]:hover,
+.admin-portal-white .hover\:bg-\[\#26221f\]:hover,
+.admin-portal-white .hover\:bg-\[\#2e261f\]:hover,
+.admin-portal-white .hover\:bg-neutral-800:hover {
+  background-color: #f5efe8 !important;
+}
+
+.admin-portal-white .hover\:text-\[\#c9a87c\]:hover,
+.admin-portal-white .hover\:text-\[\#e0cfba\]:hover,
+.admin-portal-white .hover\:text-\[\#e4cfb5\]:hover {
+  color: #8b633b !important;
+}
+
+.admin-portal-white .hover\:bg-rose-950\/30:hover,
+.admin-portal-white .hover\:bg-rose-950\/40:hover,
+.admin-portal-white .hover\:bg-red-950\/30:hover,
+.admin-portal-white .hover\:bg-red-950\/40:hover {
+  background-color: #fff1f2 !important;
+}
+
+.admin-portal-white .hover\:text-rose-400:hover,
+.admin-portal-white .hover\:text-rose-300:hover,
+.admin-portal-white .hover\:text-red-400:hover {
+  color: #be123c !important;
+}
+
+.admin-portal-white button.text-neutral-400.hover\:text-white:hover,
+.admin-portal-white button.text-neutral-300.hover\:text-white:hover {
+  color: #1c1917 !important;
+}
+
+.admin-portal-white .text-emerald-400,
+.admin-portal-white .text-emerald-300 {
+  color: #047857 !important;
+}
+
+.admin-portal-white .text-amber-400,
+.admin-portal-white .text-amber-300 {
+  color: #b45309 !important;
+}
+
+.admin-portal-white .text-rose-400,
+.admin-portal-white .text-rose-300,
+.admin-portal-white .text-red-400 {
+  color: #be123c !important;
+}
+
+.admin-portal-white .text-sky-400,
+.admin-portal-white .text-sky-300,
+.admin-portal-white .text-blue-400,
+.admin-portal-white .text-blue-300 {
+  color: #0369a1 !important;
+}
+
+.admin-portal-white .text-purple-400,
+.admin-portal-white .text-purple-300 {
+  color: #6d28d9 !important;
+}
+
+/* ==========================================================================
+   Adwika Storefront — Haute Couture Ivory & Warm White Light Mode
+   ========================================================================== */
+
+.storefront-light {
+  background-color: #faf8f5 !important;
+  color: #1c1917 !important;
+}
+
+.storefront-light img[alt="Adwika"],
+.storefront-light img[src*="adwika-logo"] {
+  filter: invert(1) grayscale(1) contrast(175%) !important;
+  mix-blend-mode: multiply !important;
+}
+
+.storefront-light ::-webkit-scrollbar-track {
+  background: #f5f2eb;
+}
+
+.storefront-light ::-webkit-scrollbar-thumb {
+  background: #d6cfc4;
+}
+
+.storefront-light ::-webkit-scrollbar-thumb:hover {
+  background: #b8ae9f;
+}
+
+/* Surfaces */
+.storefront-light .bg-adwika-black,
+.storefront-light .bg-\[\#080808\],
+.storefront-light .bg-\[\#080809\],
+.storefront-light .bg-\[\#0a0a0c\],
+.storefront-light .bg-\[\#0b0a0b\],
+.storefront-light .bg-\[\#0c0b0e\],
+.storefront-light .bg-black,
+.storefront-light .bg-neutral-950 {
+  background-color: #faf8f5 !important;
+}
+
+.storefront-light .bg-\[\#0f0e0d\],
+.storefront-light .bg-\[\#0f0e11\],
+.storefront-light .bg-\[\#111012\],
+.storefront-light .bg-\[\#121110\],
+.storefront-light .bg-\[\#121113\],
+.storefront-light .bg-\[\#121113\]\/50,
+.storefront-light .bg-\[\#121113\]\/60,
+.storefront-light .bg-\[\#121113\]\/80,
+.storefront-light .bg-\[\#141315\],
+.storefront-light .bg-\[\#161413\],
+.storefront-light .bg-\[\#171513\],
+.storefront-light .bg-\[\#181513\],
+.storefront-light .bg-\[\#181615\],
+.storefront-light .bg-\[\#191614\],
+.storefront-light .bg-\[\#1a1714\],
+.storefront-light .bg-\[\#1c1815\],
+.storefront-light .bg-\[\#1e1a17\],
+.storefront-light .bg-\[\#1f1c19\],
+.storefront-light .bg-\[\#201c18\],
+.storefront-light .bg-neutral-900,
+.storefront-light .bg-neutral-900\/20,
+.storefront-light .bg-neutral-900\/40,
+.storefront-light .bg-neutral-900\/50,
+.storefront-light .bg-neutral-900\/60,
+.storefront-light .bg-neutral-900\/80,
+.storefront-light .bg-neutral-800,
+.storefront-light .bg-neutral-800\/60,
+.storefront-light .bg-neutral-800\/80 {
+  background-color: #ffffff !important;
+}
+
+.storefront-light .bg-black\/95,
+.storefront-light .bg-black\/90 {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+}
+
+/* Hover backgrounds & icon contrast in light mode */
+.storefront-light .hover\:bg-neutral-900:hover,
+.storefront-light .hover\:bg-neutral-900\/40:hover,
+.storefront-light .hover\:bg-neutral-900\/60:hover,
+.storefront-light .hover\:bg-neutral-800:hover,
+.storefront-light .hover\:bg-\[\#1a1714\]:hover,
+.storefront-light .hover\:bg-\[\#26211d\]:hover {
+  background-color: #f5efe8 !important;
+}
+
+.storefront-light .hover\:text-white:hover {
+  color: #1c1917 !important;
+}
+
+.storefront-light .hover\:text-rose-400:hover {
+  color: #be123c !important;
+}
+
+.storefront-light .hover\:text-\[\#c9a87c\]:hover {
+  color: #8b633b !important;
+}
+
+/* Borders */
+.storefront-light .border-neutral-900,
+.storefront-light .border-neutral-800,
+.storefront-light .border-neutral-800\/80,
+.storefront-light .border-neutral-700,
+.storefront-light .border-\[\#2d2621\],
+.storefront-light .border-\[\#2e2a27\],
+.storefront-light .border-\[\#3d332a\],
+.storefront-light .border-white\/5,
+.storefront-light .border-white\/10 {
+  border-color: #e5dfd5 !important;
+}
+
+/* Typography */
+.storefront-light .text-white,
+.storefront-light .text-neutral-100,
+.storefront-light .text-neutral-200 {
+  color: #1c1917 !important;
+}
+
+.storefront-light .text-neutral-300 {
+  color: #292524 !important;
+}
+
+.storefront-light .text-neutral-400 {
+  color: #57534e !important;
+}
+
+.storefront-light .text-neutral-500 {
+  color: #78716c !important;
+}
+
+.storefront-light .text-\[\#c9a87c\],
+.storefront-light .text-adwika-sand {
+  color: #8b633b !important;
+}
+
+/* Inputs & Selects */
+.storefront-light input,
+.storefront-light select,
+.storefront-light textarea {
+  background-color: #ffffff !important;
+  border-color: #dcd5ca !important;
+  color: #1c1917 !important;
+}
+
+.storefront-light input::placeholder,
+.storefront-light textarea::placeholder {
+  color: #a8a29e !important;
+}
+
+/* Preserve white text on solid accent/dark buttons and photo overlay badges */
+.storefront-light button.bg-neutral-100 {
+  background-color: #1c1917 !important;
+  border-color: #1c1917 !important;
+  color: #ffffff !important;
+}
+
+.storefront-light button.bg-neutral-100 *,
+.storefront-light button.bg-white,
+.storefront-light button.bg-white *,
+.storefront-light button.bg-\[\#54382c\],
+.storefront-light button.bg-\[\#54382c\] *,
+.storefront-light .bg-adwika-bindi,
+.storefront-light .bg-black\/60,
+.storefront-light .bg-black\/60 *,
+.storefront-light .bg-black\/70,
+.storefront-light .bg-black\/70 *,
+.storefront-light .bg-black\/75,
+.storefront-light .bg-black\/75 * {
+  color: #ffffff !important;
+}
+
+.storefront-light button.bg-neutral-100:hover {
+  background-color: #292524 !important;
+  border-color: #292524 !important;
+  color: #ffffff !important;
+}
+
+.storefront-light button.bg-neutral-100:hover * {
+  color: #ffffff !important;
+}
+
+.storefront-light button.bg-white {
+  background-color: #1c1917 !important;
+}
+
+.storefront-light button.bg-white:hover {
+  background-color: #292524 !important;
+}
+
+/* Semantic Status Colors in Light Mode */
+.storefront-light .text-emerald-400,
+.storefront-light .text-emerald-300 {
+  color: #047857 !important;
+}
+
+.storefront-light .text-amber-400,
+.storefront-light .text-amber-300 {
+  color: #b45309 !important;
+}
+
+.storefront-light .text-rose-400,
+.storefront-light .text-rose-300 {
+  color: #be123c !important;
+}
+
+.storefront-light .text-blue-300 {
+  color: #1d4ed8 !important;
+}
+
+.storefront-light .text-purple-300 {
+  color: #6d28d9 !important;
+}

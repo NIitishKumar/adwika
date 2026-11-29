@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Menu, X, ShoppingBag, User, Search, Shield } from 'lucide-react';
+import { Menu, X, ShoppingBag, User, Search, Shield, Sun, Moon } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useCategoryStore } from '@/stores';
+import { useCategoryStore, useThemeStore } from '@/stores';
 import { isLoggedIn as checkIsLoggedIn } from '@/config/auth.config';
 
 interface NavbarProps {
@@ -34,8 +34,11 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const categories = useCategoryStore((state) => state.categories);
+  const { theme, toggleTheme } = useThemeStore();
   const navigate = useNavigate();
   const location = useLocation();
+  const isHomePage = location.pathname === '/';
+  const isLight = !isHomePage && theme === 'light';
 
   const navLinks = useMemo(() => {
     if (!categories || categories.length === 0) {
@@ -84,9 +87,13 @@ export const Navbar: React.FC<NavbarProps> = ({
     <header
       className={cn(
         'fixed top-0 left-0 right-0 z-40 transition-all duration-300',
-        isScrolled || location.pathname !== '/'
-          ? 'bg-black/90 backdrop-blur-md py-4 border-b border-white/5 shadow-2xl'
-          : 'bg-gradient-to-b from-black/80 via-black/40 to-transparent py-6'
+        isLight
+          ? isScrolled || location.pathname !== '/'
+            ? 'bg-white/95 backdrop-blur-md py-4 border-b border-[#e8e4de] shadow-sm'
+            : 'bg-gradient-to-b from-white/95 via-white/75 to-transparent py-6'
+          : isScrolled || location.pathname !== '/'
+            ? 'bg-black/90 backdrop-blur-md py-4 border-b border-white/5 shadow-2xl'
+            : 'bg-gradient-to-b from-black/80 via-black/40 to-transparent py-6'
       )}
     >
       <div className="max-w-[1560px] mx-auto px-6 md:px-12 flex items-center justify-between">
@@ -180,6 +187,28 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Right Navigation / Controls - matching prototype */}
         <div className="flex items-center gap-5 sm:gap-6 md:gap-7">
+          {/* Theme Toggle (shown on inner UI pages; hero page is always dark) */}
+          {!isHomePage && (
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className={cn(
+                'transition-colors p-1.5 rounded-full flex items-center gap-1.5 text-[11px] tracking-luxury uppercase',
+                isLight
+                  ? 'text-neutral-700 hover:text-neutral-900 hover:bg-neutral-100'
+                  : 'text-neutral-300 hover:text-white hover:bg-white/10'
+              )}
+              aria-label={isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+              title={isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+            >
+              {isLight ? (
+                <Moon size={15} className="text-[#8b633b]" />
+              ) : (
+                <Sun size={15} className="text-[#c9a87c]" />
+              )}
+            </button>
+          )}
+
           {/* Search */}
           <button
             onClick={onOpenSearchModal}

@@ -18,7 +18,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
   return (
     <header
       className={cn(
-        'h-16 px-4 sm:px-6 lg:px-8 border-b sticky top-0 z-30 flex items-center justify-between backdrop-blur-md transition-colors duration-200',
+        'h-12 px-4 sm:px-5 border-b sticky top-0 z-30 flex items-center justify-between backdrop-blur-md transition-colors duration-200',
         isLight
           ? 'bg-white/95 border-[#e8e4de]'
           : 'bg-[#0f0e0d]/95 border-[#26221f]'
@@ -40,7 +40,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
         </button>
 
         {/* Breadcrumbs */}
-        <nav className="flex items-center gap-2 text-xs font-mono">
+        <nav className="flex items-center gap-1.5 text-[11px] font-mono">
           <Link
             to="/"
             className={cn(
@@ -98,7 +98,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
           title={`Switch to ${isLight ? 'Dark' : 'Light'} Mode`}
           aria-label={`Switch to ${isLight ? 'Dark' : 'Light'} Mode`}
           className={cn(
-            'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-mono transition-all duration-200 border cursor-pointer select-none',
+            'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono transition-all duration-200 border cursor-pointer select-none',
             isLight
               ? 'bg-[#fbf9f6] hover:bg-[#f5efe8] text-neutral-800 border-[#e8e4de] hover:border-[#d6c4b2] shadow-2xs'
               : 'bg-[#181615] hover:bg-[#24201c] text-[#c9a87c] border-[#332e29] hover:border-[#c9a87c]/60 shadow-2xs'
@@ -106,13 +106,13 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
         >
           {isLight ? (
             <>
-              <Moon size={14} className="text-[#54382c]" />
-              <span className="hidden sm:inline text-[11px] font-medium tracking-wide">Dark Mode</span>
+              <Moon size={12} className="text-[#54382c]" />
+              <span className="hidden sm:inline text-[10px] font-medium tracking-wide">Dark Mode</span>
             </>
           ) : (
             <>
-              <Sun size={14} className="text-[#c9a87c]" />
-              <span className="hidden sm:inline text-[11px] font-medium tracking-wide">Light Mode</span>
+              <Sun size={12} className="text-[#c9a87c]" />
+              <span className="hidden sm:inline text-[10px] font-medium tracking-wide">Light Mode</span>
             </>
           )}
         </button>

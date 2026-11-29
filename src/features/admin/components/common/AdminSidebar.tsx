@@ -116,13 +116,13 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen, onClose }) =
         <div>
           <div
             className={cn(
-              'h-16 px-6 border-b flex items-center justify-between transition-colors',
+              'h-12 px-4 border-b flex items-center justify-between transition-colors',
               isLight ? 'border-[#e8e4de]' : 'border-[#26221f]'
             )}
           >
             <Link to="/admin" className="flex items-center group select-none py-1">
               <div
-                className="relative h-9 sm:h-10 overflow-hidden flex items-center shrink-0"
+                className="relative h-7 sm:h-8 overflow-hidden flex items-center shrink-0"
                 style={{ aspectRatio: '2.28 / 1' }}
               >
                 <img
@@ -153,16 +153,16 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen, onClose }) =
           </div>
 
           {/* Navigation Section */}
-          <div className="p-4">
+          <div className="p-3">
             <p
               className={cn(
-                'px-3 pb-2 text-[10px] uppercase tracking-[0.2em] font-mono font-semibold',
+                'px-2.5 pb-2 text-[9px] uppercase tracking-[0.2em] font-mono font-semibold',
                 isLight ? 'text-neutral-400' : 'text-neutral-500'
               )}
             >
               Catalog Master
             </p>
-            <nav className="space-y-1">
+            <nav className="space-y-1.5">
               {navItems.map((item) => {
                 const Icon = item.icon;
 
@@ -174,28 +174,28 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen, onClose }) =
                     onClick={() => onClose()}
                     className={({ isActive }) =>
                       cn(
-                        'flex items-center justify-between px-3 py-2.5 rounded text-xs tracking-wider transition-all duration-150',
+                        'flex items-center justify-between gap-2 px-2.5 py-2 rounded text-[11px] tracking-wide transition-all duration-150',
                         isActive
                           ? isLight
                             ? 'bg-[#f5efe8] text-[#54382c] font-medium border border-[#d6c4b2]'
                             : 'bg-[#29221b] text-[#c9a87c] font-medium border border-[#4d3a2b]'
                           : isLight
-                          ? 'text-neutral-600 hover:text-neutral-900 hover:bg-[#f8f7f4]'
-                          : 'text-neutral-400 hover:text-white hover:bg-[#1a1715]'
+                            ? 'text-neutral-600 hover:text-neutral-900 hover:bg-[#f8f7f4]'
+                            : 'text-neutral-400 hover:text-white hover:bg-[#1a1715]'
                       )
                     }
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2 min-w-0">
                       <Icon
-                        size={16}
-                        className={isLight ? 'text-[#8b633b]' : 'text-[#c9a87c]'}
+                        size={14}
+                        className={cn('shrink-0', isLight ? 'text-[#8b633b]' : 'text-[#c9a87c]')}
                       />
-                      <span>{item.label}</span>
+                      <span className="truncate">{item.label}</span>
                     </div>
                     {item.badge && (
                       <span
                         className={cn(
-                          'text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded border',
+                          'text-[8px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded border whitespace-nowrap shrink-0',
                           isLight
                             ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                             : 'bg-emerald-950/60 text-emerald-300 border-emerald-800/60'
@@ -214,7 +214,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen, onClose }) =
         {/* Bottom Section: Theme Switch & Storefront Return */}
         <div
           className={cn(
-            'p-4 border-t space-y-2.5 transition-colors',
+            'p-2.5 border-t space-y-1.5 transition-colors',
             isLight ? 'border-[#e8e4de] bg-[#fdfcfb]' : 'border-[#26221f] bg-[#0c0b0a]'
           )}
         >
@@ -223,7 +223,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen, onClose }) =
             type="button"
             onClick={toggleTheme}
             className={cn(
-              'flex items-center justify-between w-full px-3 py-2 rounded text-xs transition-colors border shadow-2xs cursor-pointer',
+              'flex items-center justify-between w-full px-2.5 py-1.5 rounded text-[11px] transition-colors border shadow-2xs cursor-pointer',
               isLight
                 ? 'bg-white hover:bg-[#f5efe8] text-neutral-700 border-[#e8e4de]'
                 : 'bg-[#141210] hover:bg-[#1a1715] text-neutral-300 border-[#26221f]'
@@ -257,7 +257,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen, onClose }) =
           <Link
             to="/"
             className={cn(
-              'flex items-center justify-between w-full px-3 py-2 rounded text-xs transition-colors border shadow-2xs',
+              'flex items-center justify-between w-full px-2.5 py-1.5 rounded text-[11px] transition-colors border shadow-2xs',
               isLight
                 ? 'text-neutral-700 hover:text-neutral-900 bg-white hover:bg-[#f5efe8] border-[#e8e4de]'
                 : 'text-neutral-300 hover:text-white bg-[#141210] hover:bg-[#1a1715] border-[#26221f]'

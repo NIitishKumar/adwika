@@ -71,6 +71,7 @@ export interface Order {
   courierPartner?: string;
   trackingUrl?: string;
   paymentTransactionId?: string;
+  razorpayOrderId?: string;
   adminNotes?: string;
   cancellationReason?: string;
   cancelledAt?: string;
@@ -107,4 +108,13 @@ export interface UpdateOrderStatusDto {
   paymentStatus?: PaymentStatus;
   paymentTransactionId?: string;
   cancellationReason?: string;
+}
+
+export interface GetMyOrdersParams {
+  orderStatus?: string;
+  status?: string;
+  paymentStatus?: string;
+  myOrders?: boolean;
+  page?: number;
+  limit?: number;
 }

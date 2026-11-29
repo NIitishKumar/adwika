@@ -3,6 +3,7 @@ import {
   Order,
   PlaceOrderDto,
   UpdateOrderStatusDto,
+  GetMyOrdersParams,
 } from '../types/order.types';
 import {
   QueryAdminOrderDto,
@@ -95,6 +96,7 @@ export function normalizeOrder(raw: any): Order {
     courierPartner: raw.courierPartner || raw.courier_partner,
     trackingUrl: raw.trackingUrl || raw.tracking_url,
     paymentTransactionId: raw.paymentTransactionId || raw.payment_transaction_id,
+    razorpayOrderId: raw.razorpayOrderId || raw.razorpay_order_id,
     adminNotes: raw.adminNotes || raw.admin_notes,
     cancellationReason: raw.cancellationReason || raw.cancellation_reason,
     cancelledAt: raw.cancelledAt || raw.cancelled_at,
@@ -107,7 +109,10 @@ export function normalizeOrder(raw: any): Order {
 
 function extractOrderList(resData: any): Order[] {
   if (!resData) return [];
-  const list = resData.data?.data || resData.data || resData;
+  const candidate = resData.data?.data ?? resData.data ?? resData;
+  const list = Array.isArray(candidate)
+    ? candidate
+    : candidate?.orders || candidate?.items;
   if (Array.isArray(list)) {
     return list.map(normalizeOrder);
   }
@@ -170,15 +175,9 @@ export const orderService = {
 
   /**
    * GET /api/v1/orders (or /orders/my-orders)
-   * Fetches customer's orders with optional status filters & pagination
+   * Fetches customer's orders with optional status filters, myOrders flag, & pagination
    */
-  async getMyOrders(params?: {
-    orderStatus?: string;
-    status?: string;
-    paymentStatus?: string;
-    page?: number;
-    limit?: number;
-  }): Promise<Order[]> {
+  async getMyOrders(params?: GetMyOrdersParams): Promise<Order[]> {
     const query = new URLSearchParams();
     const st = params?.status || params?.orderStatus;
     if (st && st !== 'ALL') {
@@ -187,6 +186,9 @@ export const orderService = {
     }
     if (params?.paymentStatus && params.paymentStatus !== 'ALL') {
       query.set('paymentStatus', params.paymentStatus);
+    }
+    if (params?.myOrders) {
+      query.set('myOrders', 'true');
     }
     if (params?.page) query.set('page', String(params.page));
     if (params?.limit) query.set('limit', String(params.limit));
@@ -213,7 +215,7 @@ export const orderService = {
    * Views order details by mongo ID or readable orderNumber
    */
   async getOrderById(idOrNumber: string): Promise<Order> {
-    const res = await authFetch(`${API_BASE_URL}/orders/${idOrNumber}`);
+    const res = await authFetch(`${API_BASE_URL}/orders/${encodeURIComponent(idOrNumber)}`);
 
     if (!res.ok) {
       const errData = await res.json().catch(() => null);

@@ -1,17 +1,24 @@
 import React from 'react';
 import { Modal, Button } from '@/components/ui';
-import { MapPin, Package, ShieldCheck, CreditCard, Ban } from 'lucide-react';
+import { MapPin, Package, ShieldCheck, CreditCard, Ban, Loader2 } from 'lucide-react';
 import { Order, OrderStatus, PaymentStatus } from '../types/order.types';
 
 interface OrderDetailModalProps {
   isOpen: boolean;
   onClose: () => void;
   order: Order | null;
+  isLoadingDetails?: boolean;
   onOpenCancelModal?: (order: Order) => void;
 }
 
 export const getOrderStatusBadge = (status: OrderStatus) => {
   switch (status) {
+    case 'PENDING':
+      return (
+        <span className="px-2 py-0.5 rounded-full bg-neutral-800/90 border border-neutral-600/70 text-[10px] font-mono uppercase text-neutral-300">
+          Pending
+        </span>
+      );
     case 'CONFIRMED':
       return (
         <span className="px-2 py-0.5 rounded-full bg-blue-950/70 border border-blue-700/60 text-[10px] font-mono uppercase text-blue-300">
@@ -65,6 +72,12 @@ export const getPaymentStatusBadge = (status: PaymentStatus) => {
           Payment Failed
         </span>
       );
+    case 'REFUNDED':
+      return (
+        <span className="px-2 py-0.5 rounded-full bg-purple-950/50 border border-purple-700/40 text-[9px] font-mono uppercase text-purple-300">
+          Refunded
+        </span>
+      );
     default:
       return (
         <span className="px-2 py-0.5 rounded-full bg-amber-950/50 border border-amber-700/40 text-[9px] font-mono uppercase text-amber-400">
@@ -78,11 +91,15 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
   isOpen,
   onClose,
   order,
+  isLoadingDetails = false,
   onOpenCancelModal,
 }) => {
   if (!order) return null;
 
-  const canCancel = order.orderStatus === 'CONFIRMED' || order.orderStatus === 'PROCESSING';
+  const canCancel =
+    order.orderStatus === 'PENDING' ||
+    order.orderStatus === 'CONFIRMED' ||
+    order.orderStatus === 'PROCESSING';
 
   const formattedDate = new Date(order.createdAt).toLocaleDateString('en-IN', {
     day: 'numeric',
@@ -103,6 +120,9 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
               <h3 className="font-serif text-lg uppercase tracking-wider text-neutral-100">
                 Order #{order.orderNumber}
               </h3>
+              {isLoadingDetails && (
+                <Loader2 size={14} className="animate-spin text-[#c9a87c]" />
+              )}
             </div>
             <p className="text-xs text-neutral-500 font-mono mt-0.5">
               Placed on {formattedDate}
@@ -218,6 +238,18 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
               <span>Payment Mode</span>
               <span className="font-mono uppercase text-neutral-200">{order.paymentMethod}</span>
             </div>
+            {order.paymentTransactionId && (
+              <div className="flex justify-between text-neutral-400 text-[11px] gap-2">
+                <span>Transaction ID</span>
+                <span className="font-mono text-neutral-300 truncate">{order.paymentTransactionId}</span>
+              </div>
+            )}
+            {order.razorpayOrderId && (
+              <div className="flex justify-between text-neutral-400 text-[11px] gap-2">
+                <span>Razorpay Order</span>
+                <span className="font-mono text-neutral-300 truncate">{order.razorpayOrderId}</span>
+              </div>
+            )}
             <div className="flex justify-between text-neutral-400 text-[11px]">
               <span>Subtotal</span>
               <span className="font-mono text-neutral-200">

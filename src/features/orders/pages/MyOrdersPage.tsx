@@ -9,7 +9,7 @@ import { CancelOrderModal } from '../components/CancelOrderModal';
 import { Button } from '@/components/ui';
 import { Package, ArrowLeft, Loader2, Sparkles, Inbox } from 'lucide-react';
 import { showToast } from '@/config/toast.config';
-import { isLoggedIn } from '@/config/auth.config';
+import { isLoggedIn, getCurrentUser } from '@/config/auth.config';
 
 interface MyOrdersPageProps {
   currency?: CurrencyConfig;
@@ -18,6 +18,7 @@ interface MyOrdersPageProps {
 
 const STATUS_FILTERS: { label: string; value: string }[] = [
   { label: 'All Orders', value: 'ALL' },
+  { label: 'Pending', value: 'PENDING' },
   { label: 'Confirmed', value: 'CONFIRMED' },
   { label: 'In Crafting', value: 'PROCESSING' },
   { label: 'En Route', value: 'SHIPPED' },
@@ -33,9 +34,14 @@ export const MyOrdersPage: React.FC<MyOrdersPageProps> = ({ onOpenAccountModal }
 
   // Modals state
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [isLoadingDetails, setIsLoadingDetails] = useState<boolean>(false);
   const [cancellingOrder, setCancellingOrder] = useState<Order | null>(null);
 
   const loggedIn = isLoggedIn();
+  const currentUser = getCurrentUser();
+  const normalizedRole = currentUser?.role?.toUpperCase();
+  const isAdminUser =
+    normalizedRole === 'ADMIN' || normalizedRole === 'SUPER_ADMIN';
 
   const fetchOrders = useCallback(async () => {
     if (!loggedIn) {
@@ -44,9 +50,10 @@ export const MyOrdersPage: React.FC<MyOrdersPageProps> = ({ onOpenAccountModal }
     }
     setIsLoading(true);
     try {
-      const list = await orderService.getMyOrders(
-        activeFilter !== 'ALL' ? { orderStatus: activeFilter } : undefined
-      );
+      const list = await orderService.getMyOrders({
+        ...(activeFilter !== 'ALL' ? { orderStatus: activeFilter } : {}),
+        ...(isAdminUser ? { myOrders: true } : {}),
+      });
       setOrders(list);
     } catch (err: any) {
       console.error('Failed to fetch user orders:', err);
@@ -58,7 +65,23 @@ export const MyOrdersPage: React.FC<MyOrdersPageProps> = ({ onOpenAccountModal }
     } finally {
       setIsLoading(false);
     }
-  }, [activeFilter, loggedIn]);
+  }, [activeFilter, loggedIn, isAdminUser]);
+
+  const handleViewOrderDetails = useCallback(async (ord: Order) => {
+    setSelectedOrder(ord);
+    const orderIdOrNumber = ord.id || ord._id || ord.orderNumber;
+    if (!orderIdOrNumber) return;
+
+    setIsLoadingDetails(true);
+    try {
+      const freshOrder = await orderService.getOrderById(orderIdOrNumber);
+      setSelectedOrder(freshOrder);
+    } catch (err) {
+      console.error('Failed to fetch order details:', err);
+    } finally {
+      setIsLoadingDetails(false);
+    }
+  }, []);
 
   useEffect(() => {
     fetchOrders();
@@ -192,7 +215,7 @@ export const MyOrdersPage: React.FC<MyOrdersPageProps> = ({ onOpenAccountModal }
               <OrderCard
                 key={order.id || order.uniqueId || order.orderNumber}
                 order={order}
-                onViewDetails={(ord) => setSelectedOrder(ord)}
+                onViewDetails={handleViewOrderDetails}
                 onCancelOrder={(ord) => setCancellingOrder(ord)}
               />
             ))}
@@ -205,6 +228,7 @@ export const MyOrdersPage: React.FC<MyOrdersPageProps> = ({ onOpenAccountModal }
         isOpen={Boolean(selectedOrder)}
         onClose={() => setSelectedOrder(null)}
         order={selectedOrder}
+        isLoadingDetails={isLoadingDetails}
         onOpenCancelModal={(ord) => setCancellingOrder(ord)}
       />
 

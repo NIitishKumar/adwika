@@ -1064,7 +1064,14 @@ export const AdminOrdersPage: React.FC = () => {
                       {/* Payment Status & Method */}
                       <td className="py-3.5 px-4">
                         <div className="flex flex-col gap-1 items-start">
-                          <span className="font-mono text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-neutral-900 border border-neutral-800 text-neutral-400">
+                          <span
+                            className={cn(
+                              'font-mono text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded border',
+                              isLight
+                                ? 'bg-[#f5f5f4] border-[#e7e5e4] text-[#57534e]'
+                                : 'bg-neutral-900 border-neutral-800 text-neutral-400'
+                            )}
+                          >
                             {order.paymentMethod}
                           </span>
                           {getPaymentStatusBadge(order.paymentStatus)}
@@ -1812,7 +1819,12 @@ export const AdminOrdersPage: React.FC = () => {
                   setViewingOrder(null);
                   handleOpenFullEditModal(target);
                 }}
-                className="px-2.5 py-1.5 rounded bg-neutral-900 border border-neutral-800 text-neutral-300 text-xs font-mono uppercase hover:bg-neutral-800 transition-colors flex items-center gap-1.5 cursor-pointer"
+                className={cn(
+                  'px-2.5 py-1.5 rounded border text-xs font-mono uppercase transition-colors flex items-center gap-1.5 cursor-pointer',
+                  isLight
+                    ? 'bg-[#f5f5f4] border-[#e8e4de] text-[#57534e] hover:bg-[#ebe7e0]'
+                    : 'bg-neutral-900 border-neutral-800 text-neutral-300 hover:bg-neutral-800'
+                )}
               >
                 <FileText size={12} />
                 <span>Full Edit</span>
@@ -1986,7 +1998,7 @@ export const AdminOrdersPage: React.FC = () => {
                 </div>
                 <div className="flex justify-between items-baseline pt-2 border-t border-neutral-800 font-medium">
                   <span className="uppercase tracking-wider text-neutral-200 text-xs">Total Amount</span>
-                  <span className="text-base font-serif text-white">
+                  <span className={cn('text-base font-serif', isLight ? 'text-[#1c1917]' : 'text-white')}>
                     ₹{viewingOrder.totalAmount.toLocaleString('en-IN')}
                   </span>
                 </div>

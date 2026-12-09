@@ -161,6 +161,8 @@
 
 /* Secondary Surface Tint / Sub-panels / Modal Ribbon Headers / Previews */
 .admin-portal-white .bg-\[\#100f0e\],
+.admin-portal-white .bg-\[\#121113\],
+.admin-portal-white .bg-\[\#181614\],
 .admin-portal-white .bg-\[\#191817\],
 .admin-portal-white .bg-\[\#1f1c19\],
 .admin-portal-white .bg-\[\#201d1a\],
@@ -382,6 +384,7 @@
 }
 
 .admin-portal-white .bg-amber-950\/40,
+.admin-portal-white .bg-amber-950\/50,
 .admin-portal-white .bg-amber-950\/60,
 .admin-portal-white .bg-amber-950\/70,
 .admin-portal-white .bg-amber-950\/80 {
@@ -390,6 +393,8 @@
   border-color: #fde68a !important;
 }
 
+.admin-portal-white .bg-rose-950\/40,
+.admin-portal-white .bg-rose-950\/50,
 .admin-portal-white .bg-rose-950\/60,
 .admin-portal-white .bg-rose-950\/70,
 .admin-portal-white .bg-rose-950\/80,
@@ -400,8 +405,30 @@
   border-color: #fecdd3 !important;
 }
 
+.admin-portal-white .bg-blue-950\/50,
+.admin-portal-white .bg-blue-950\/60,
+.admin-portal-white .bg-blue-950\/70,
+.admin-portal-white .bg-blue-950\/80 {
+  background-color: #eff6ff !important;
+  color: #1d4ed8 !important;
+  border-color: #bfdbfe !important;
+}
+
+.admin-portal-white .bg-purple-950\/30,
+.admin-portal-white .bg-purple-950\/40,
+.admin-portal-white .bg-purple-950\/50,
+.admin-portal-white .bg-purple-950\/60,
+.admin-portal-white .bg-purple-950\/70,
+.admin-portal-white .bg-purple-950\/80 {
+  background-color: #faf5ff !important;
+  color: #6d28d9 !important;
+  border-color: #e9d5ff !important;
+}
+
+.admin-portal-white .bg-neutral-800,
 .admin-portal-white .bg-neutral-800\/60,
-.admin-portal-white .bg-neutral-800\/80 {
+.admin-portal-white .bg-neutral-800\/80,
+.admin-portal-white .bg-neutral-800\/90 {
   background-color: #f5f5f4 !important;
   color: #57534e !important;
   border-color: #e7e5e4 !important;
@@ -438,9 +465,17 @@
 }
 
 .admin-portal-white .relative.z-10.bg-\[\#141414\],
-.admin-portal-white .relative.z-10.bg-\[\#161413\] {
+.admin-portal-white .relative.z-10.bg-\[\#161413\],
+.admin-portal-white .relative.z-10.bg-\[\#0e0e11\],
+.admin-portal-white .relative.z-10.bg-\[\#0d0d0f\] {
   background-color: #ffffff !important;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15) !important;
+  border-color: #e8e4de !important;
+}
+
+.admin-portal-white [role="dialog"] .border-neutral-800,
+.admin-portal-white [role="dialog"] .border-neutral-800\/80,
+.admin-portal-white [role="dialog"] .border-neutral-800\/60 {
   border-color: #e8e4de !important;
 }
 
@@ -548,6 +583,7 @@
 
 .admin-portal-white .text-rose-400,
 .admin-portal-white .text-rose-300,
+.admin-portal-white .text-rose-200,
 .admin-portal-white .text-red-400 {
   color: #be123c !important;
 }
@@ -560,7 +596,8 @@
 }
 
 .admin-portal-white .text-purple-400,
-.admin-portal-white .text-purple-300 {
+.admin-portal-white .text-purple-300,
+.admin-portal-white .text-purple-200 {
   color: #6d28d9 !important;
 }
 

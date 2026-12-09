@@ -285,7 +285,7 @@ const AppContent: React.FC = () => {
 
       {/* Storefront Interactive Modals and Drawers */}
       {!isAdmin && (
-        <>
+        <div className={storefrontTheme === 'light' ? 'storefront-light' : undefined}>
           <SearchDrawer
             isOpen={isSearchModalOpen}
             onClose={() => setIsSearchModalOpen(false)}
@@ -319,7 +319,7 @@ const AppContent: React.FC = () => {
             onClose={() => setQuickViewProduct(null)}
             currency={activeCurrency}
           />
-        </>
+        </div>
       )}
       {/* Global Toast Container for App-wide notifications (e.g. 401 Unauthorized, No Internet) */}
       <GlobalToastContainer />

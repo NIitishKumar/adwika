@@ -81,26 +81,6 @@ function normalizeProduct(raw: any): Product {
   };
 }
 
-function getStoredProducts(): Product[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      return [];
-    }
-    return JSON.parse(raw);
-  } catch {
-    return [];
-  }
-}
-
-function saveStoredProducts(items: Product[]): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-  } catch (e) {
-    console.error('Failed to save products to localStorage', e);
-  }
-}
-
 export const productService = {
   /**
    * 2.1 Get All Products (Storefront / Listing / Admin)
@@ -133,14 +113,13 @@ export const productService = {
         const json = await response.json();
         const rawList = extractApiDataList(json);
         const list = rawList.map(normalizeProduct);
-        saveStoredProducts(list);
         return { data: list, fromApi: true };
       }
     } catch {
-      // Backend offline; fallback to cached items
+      // API request failed
     }
 
-    return { data: getStoredProducts(), fromApi: false };
+    return { data: [], fromApi: false };
   },
 
   /**
@@ -191,36 +170,11 @@ export const productService = {
         const json = await response.json();
         const rawData = extractApiDataObject(json);
         if (rawData) {
-          const item = normalizeProduct(rawData);
-          const stored = getStoredProducts();
-          const index = stored.findIndex(
-            (p) =>
-              p.id === item.id ||
-              p.productId === item.id ||
-              p.uniqueId === item.id ||
-              p.slug === item.slug
-          );
-          if (index !== -1) {
-            stored[index] = item;
-            saveStoredProducts(stored);
-          }
-          return { data: item, fromApi: true };
+          return { data: normalizeProduct(rawData), fromApi: true };
         }
       }
     } catch {
-      // Backend offline or booting; fallback to local storage
-    }
-
-    const stored = getStoredProducts();
-    const found = stored.find(
-      (p) =>
-        p.id === id ||
-        p.slug === id ||
-        p.productId === id ||
-        p.uniqueId === id
-    );
-    if (found) {
-      return { data: found, fromApi: false };
+      // Fall through to not found error
     }
 
     throw new Error(`Garment product with ID "${id}" was not found.`);
@@ -269,68 +223,29 @@ export const productService = {
       payload.metaDescription = (dto.metaDescription ?? dto.meta_description)?.trim();
     }
 
-    try {
-      const response = await authFetch(`${API_BASE_URL}/products`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify(payload),
-      });
+    const response = await authFetch(`${API_BASE_URL}/products`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
 
-      const json = await response.json().catch(() => null);
+    const json = await response.json().catch(() => null);
 
-      if (!response.ok) {
-        const errMsg =
-          json?.message ||
-          (Array.isArray(json?.message) ? json.message.join(', ') : null) ||
-          'Failed to create product. Please verify all inputs.';
-        throw new Error(Array.isArray(errMsg) ? errMsg.join(', ') : errMsg);
-      }
-
-      const rawData = extractApiDataObject(json);
-      const createdItem = normalizeProduct(rawData);
-      const message = json?.message || 'Product created successfully';
-
-      const stored = getStoredProducts();
-      stored.unshift(createdItem);
-      saveStoredProducts(stored);
-
-      return { data: createdItem, message };
-    } catch (error: any) {
-      if (error?.message && !error.message.includes('fetch')) {
-        throw error;
-      }
-
-      // Local fallback
-      const localItem: Product = {
-        id: `prod-${Date.now()}`,
-        uniqueId: `prod-${Date.now()}`,
-        productId: `prod-${Date.now()}`,
-        name: payload.name,
-        slug: payload.slug || payload.name.toLowerCase().replace(/\s+/g, '-'),
-        shortDescription: payload.short_description,
-        description: payload.description,
-        gender: payload.gender,
-        fit: payload.fit,
-        imageUrl: payload.imageUrl,
-        basePrice: payload.base_price,
-        status: payload.status,
-        metaTitle: payload.meta_title,
-        metaDescription: payload.meta_description,
-        categoryId: payload.categoryId,
-        subCategoryId: payload.subCategoryId,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
-
-      const stored = getStoredProducts();
-      stored.unshift(localItem);
-      saveStoredProducts(stored);
-
-      return { data: localItem, message: 'Product created successfully' };
+    if (!response.ok) {
+      const errMsg =
+        json?.message ||
+        (Array.isArray(json?.message) ? json.message.join(', ') : null) ||
+        'Failed to create product. Please verify all inputs.';
+      throw new Error(Array.isArray(errMsg) ? errMsg.join(', ') : errMsg);
     }
+
+    const rawData = extractApiDataObject(json);
+    const createdItem = normalizeProduct(rawData);
+    const message = json?.message || 'Product created successfully';
+    return { data: createdItem, message };
   },
 
   /**
@@ -374,122 +289,62 @@ export const productService = {
       payload.metaDescription = dto.meta_description.trim();
     }
 
-    try {
-      let response = await authFetch(`${API_BASE_URL}/products/${id}`, {
-        method: 'PATCH',
+    let response = await authFetch(`${API_BASE_URL}/products/${id}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
+
+    if (response.status === 404 || response.status === 405) {
+      response = await authFetch(`${API_BASE_URL}/products/${id}`, {
+        method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
         body: JSON.stringify(payload),
       });
-
-      if (response.status === 404 || response.status === 405) {
-        response = await authFetch(`${API_BASE_URL}/products/${id}`, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify(payload),
-        });
-      }
-
-      const json = await response.json().catch(() => null);
-
-      if (!response.ok) {
-        const errMsg =
-          json?.message ||
-          (Array.isArray(json?.message) ? json.message.join(', ') : null) ||
-          'Failed to update product.';
-        throw new Error(Array.isArray(errMsg) ? errMsg.join(', ') : errMsg);
-      }
-
-      const rawData = extractApiDataObject(json);
-      const updatedItem = normalizeProduct(rawData);
-      const message = json?.message || 'Product updated successfully';
-
-      const stored = getStoredProducts().map((p) =>
-        p.id === id || p.slug === id || p.productId === id ? updatedItem : p
-      );
-      saveStoredProducts(stored);
-
-      return { data: updatedItem, message };
-    } catch (error: any) {
-      if (error?.message && !error.message.includes('fetch')) {
-        throw error;
-      }
-
-      const stored = getStoredProducts();
-      const index = stored.findIndex((p) => p.id === id || p.slug === id || p.productId === id);
-      if (index === -1) {
-        throw new Error(`Product with ID ${id} not found.`);
-      }
-
-      const current = stored[index];
-      const updatedItem: Product = {
-        ...current,
-        name: payload.name ?? current.name,
-        slug: payload.slug ?? current.slug,
-        categoryId: payload.categoryId ?? current.categoryId,
-        subCategoryId: payload.subCategoryId ?? current.subCategoryId,
-        shortDescription: payload.short_description ?? current.shortDescription,
-        description: payload.description ?? current.description,
-        gender: payload.gender ?? current.gender,
-        fit: payload.fit ?? current.fit,
-        imageUrl: payload.imageUrl !== undefined ? payload.imageUrl : current.imageUrl,
-        basePrice: payload.base_price ?? current.basePrice,
-        status: payload.status ?? current.status,
-        metaTitle: payload.meta_title ?? current.metaTitle,
-        metaDescription: payload.meta_description ?? current.metaDescription,
-        updatedAt: new Date().toISOString(),
-      };
-      stored[index] = updatedItem;
-      saveStoredProducts(stored);
-
-      return { data: updatedItem, message: 'Product updated successfully' };
     }
+
+    const json = await response.json().catch(() => null);
+
+    if (!response.ok) {
+      const errMsg =
+        json?.message ||
+        (Array.isArray(json?.message) ? json.message.join(', ') : null) ||
+        'Failed to update product.';
+      throw new Error(Array.isArray(errMsg) ? errMsg.join(', ') : errMsg);
+    }
+
+    const rawData = extractApiDataObject(json);
+    const updatedItem = normalizeProduct(rawData);
+    const message = json?.message || 'Product updated successfully';
+    return { data: updatedItem, message };
   },
 
   /**
    * DELETE /api/v1/products/:id
    */
   async delete(id: string): Promise<{ message: string }> {
-    try {
-      const response = await authFetch(`${API_BASE_URL}/products/${id}`, {
-        method: 'DELETE',
-        headers: {
-          Accept: 'application/json',
-        },
-      });
+    const response = await authFetch(`${API_BASE_URL}/products/${id}`, {
+      method: 'DELETE',
+      headers: {
+        Accept: 'application/json',
+      },
+    });
 
-      const json = await response.json().catch(() => null);
+    const json = await response.json().catch(() => null);
 
-      if (!response.ok) {
-        const errMsg = json?.message || 'Failed to delete product.';
-        throw new Error(Array.isArray(errMsg) ? errMsg.join(', ') : errMsg);
-      }
-
-      const message = json?.message || 'Product deleted successfully';
-
-      const stored = getStoredProducts().filter(
-        (p) => p.id !== id && p.slug !== id && p.productId !== id
-      );
-      saveStoredProducts(stored);
-
-      return { message };
-    } catch (error: any) {
-      if (error?.message && !error.message.includes('fetch')) {
-        throw error;
-      }
-
-      const stored = getStoredProducts().filter(
-        (p) => p.id !== id && p.slug !== id && p.productId !== id
-      );
-      saveStoredProducts(stored);
-
-      return { message: 'Product deleted successfully' };
+    if (!response.ok) {
+      const errMsg = json?.message || 'Failed to delete product.';
+      throw new Error(Array.isArray(errMsg) ? errMsg.join(', ') : errMsg);
     }
+
+    const message = json?.message || 'Product deleted successfully';
+    return { message };
   },
 
   /**

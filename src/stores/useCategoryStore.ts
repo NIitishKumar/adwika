@@ -12,17 +12,8 @@ interface CategoryState {
   getCategoryId: (idOrSlug: string) => string;
 }
 
-function getStoredCategories(): ProductCategory[] {
-  try {
-    const raw = localStorage.getItem('adwika_admin_product_categories_v1');
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
-}
-
 export const useCategoryStore = create<CategoryState>((set, get) => ({
-  categories: getStoredCategories(),
+  categories: [],
   isLoading: false,
   hasFetched: false,
   error: null,

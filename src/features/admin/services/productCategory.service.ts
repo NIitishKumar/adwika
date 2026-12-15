@@ -35,26 +35,6 @@ function normalizeCategory(raw: any): ProductCategory {
   };
 }
 
-function getStoredCategories(): ProductCategory[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      return [];
-    }
-    return JSON.parse(raw);
-  } catch {
-    return [];
-  }
-}
-
-function saveStoredCategories(items: ProductCategory[]): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-  } catch (e) {
-    console.error('Failed to save categories to localStorage', e);
-  }
-}
-
 export const productCategoryService = {
   /**
    * 3.1 Get All Categories
@@ -80,14 +60,13 @@ export const productCategoryService = {
         const json = await response.json();
         const rawList = extractApiDataList(json);
         const list = rawList.map(normalizeCategory);
-        saveStoredCategories(list);
         return { data: list, fromApi: true };
       }
     } catch {
-      // Backend offline; fallback to cached items
+      // API request failed
     }
 
-    return { data: getStoredCategories(), fromApi: false };
+    return { data: [], fromApi: false };
   },
 
   /**
@@ -119,14 +98,6 @@ export const productCategoryService = {
       // offline fallback
     }
 
-    const stored = getStoredCategories();
-    const found = stored.find(
-      (c) => c.id === id || c.categoryId === id || c.uniqueId === id
-    );
-    if (found) {
-      return { data: found, fromApi: false };
-    }
-
     throw new Error(`Category with ID or slug "${id}" was not found.`);
   },
 
@@ -145,60 +116,29 @@ export const productCategoryService = {
       is_active: Boolean(dto.is_active),
     };
 
-    try {
-      const response = await authFetch(`${API_BASE_URL}/product-categories`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify(payload),
-      });
+    const response = await authFetch(`${API_BASE_URL}/product-categories`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
 
-      const json = await response.json().catch(() => null);
+    const json = await response.json().catch(() => null);
 
-      if (!response.ok) {
-        const errMsg =
-          json?.message ||
-          (Array.isArray(json?.message) ? json.message.join(', ') : null) ||
-          'Failed to create product category. Please verify your inputs.';
-        throw new Error(Array.isArray(errMsg) ? errMsg.join(', ') : errMsg);
-      }
-
-      const rawData = json?.data || json;
-      const createdItem = normalizeCategory(rawData);
-      const message = json?.message || 'Product category created successfully';
-
-      const stored = getStoredCategories();
-      stored.push(createdItem);
-      saveStoredCategories(stored);
-
-      return { data: createdItem, message };
-    } catch (error: any) {
-      if (error?.message && !error.message.includes('fetch')) {
-        throw error;
-      }
-
-      // Local fallback
-      const localItem: ProductCategory = {
-        id: `cat-${Date.now()}`,
-        uniqueId: `cat-${Date.now()}`,
-        categoryId: payload.id,
-        title: payload.title,
-        description: payload.description,
-        imageUrl: payload.image_url,
-        bannerImageUrl: payload.banner_image_url,
-        orderBy: payload.order_by,
-        isActive: payload.is_active,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
-      const stored = getStoredCategories();
-      stored.push(localItem);
-      saveStoredCategories(stored);
-
-      return { data: localItem, message: 'Product category created successfully' };
+    if (!response.ok) {
+      const errMsg =
+        json?.message ||
+        (Array.isArray(json?.message) ? json.message.join(', ') : null) ||
+        'Failed to create product category. Please verify your inputs.';
+      throw new Error(Array.isArray(errMsg) ? errMsg.join(', ') : errMsg);
     }
+
+    const rawData = json?.data || json;
+    const createdItem = normalizeCategory(rawData);
+    const message = json?.message || 'Product category created successfully';
+    return { data: createdItem, message };
   },
 
   /**
@@ -223,112 +163,62 @@ export const productCategoryService = {
     if (dto.order_by !== undefined) payload.orderBy = Number(dto.order_by);
     if (dto.is_active !== undefined) payload.isActive = Boolean(dto.is_active);
 
-    try {
-      let response = await authFetch(`${API_BASE_URL}/product-categories/${id}`, {
-        method: 'PATCH',
+    let response = await authFetch(`${API_BASE_URL}/product-categories/${id}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
+
+    if (response.status === 404 || response.status === 405) {
+      response = await authFetch(`${API_BASE_URL}/product-categories/${id}`, {
+        method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
         body: JSON.stringify(payload),
       });
-
-      if (response.status === 404 || response.status === 405) {
-        response = await authFetch(`${API_BASE_URL}/product-categories/${id}`, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify(payload),
-        });
-      }
-
-      const json = await response.json().catch(() => null);
-
-      if (!response.ok) {
-        const errMsg =
-          json?.message ||
-          (Array.isArray(json?.message) ? json.message.join(', ') : null) ||
-          'Failed to update category.';
-        throw new Error(Array.isArray(errMsg) ? errMsg.join(', ') : errMsg);
-      }
-
-      const rawData = json?.data || json;
-      const updatedItem = normalizeCategory(rawData);
-      const message = json?.message || 'Product category updated successfully';
-
-      const stored = getStoredCategories().map((c) =>
-        c.id === id || c.categoryId === id ? updatedItem : c
-      );
-      saveStoredCategories(stored);
-
-      return { data: updatedItem, message };
-    } catch (error: any) {
-      if (error?.message && !error.message.includes('fetch')) {
-        throw error;
-      }
-
-      const stored = getStoredCategories();
-      const index = stored.findIndex((c) => c.id === id || c.categoryId === id);
-      if (index === -1) {
-        throw new Error(`Category with ID ${id} not found.`);
-      }
-
-      const current = stored[index];
-      const updatedItem: ProductCategory = {
-        ...current,
-        categoryId: payload.id ?? current.categoryId,
-        title: payload.title ?? current.title,
-        description: payload.description ?? current.description,
-        imageUrl: payload.image_url ?? current.imageUrl,
-        bannerImageUrl: payload.banner_image_url ?? current.bannerImageUrl,
-        orderBy: payload.order_by ?? current.orderBy,
-        isActive: payload.is_active ?? current.isActive,
-        updatedAt: new Date().toISOString(),
-      };
-      stored[index] = updatedItem;
-      saveStoredCategories(stored);
-
-      return { data: updatedItem, message: 'Product category updated successfully' };
     }
+
+    const json = await response.json().catch(() => null);
+
+    if (!response.ok) {
+      const errMsg =
+        json?.message ||
+        (Array.isArray(json?.message) ? json.message.join(', ') : null) ||
+        'Failed to update category.';
+      throw new Error(Array.isArray(errMsg) ? errMsg.join(', ') : errMsg);
+    }
+
+    const rawData = json?.data || json;
+    const updatedItem = normalizeCategory(rawData);
+    const message = json?.message || 'Product category updated successfully';
+    return { data: updatedItem, message };
   },
 
   /**
    * DELETE /api/v1/product-categories/:id
    */
   async delete(id: string): Promise<{ message: string }> {
-    try {
-      const response = await authFetch(`${API_BASE_URL}/product-categories/${id}`, {
-        method: 'DELETE',
-        headers: {
-          Accept: 'application/json',
-        },
-      });
+    const response = await authFetch(`${API_BASE_URL}/product-categories/${id}`, {
+      method: 'DELETE',
+      headers: {
+        Accept: 'application/json',
+      },
+    });
 
-      const json = await response.json().catch(() => null);
+    const json = await response.json().catch(() => null);
 
-      if (!response.ok) {
-        const errMsg = json?.message || 'Failed to delete category.';
-        throw new Error(Array.isArray(errMsg) ? errMsg.join(', ') : errMsg);
-      }
-
-      const message = json?.message || 'Product category deleted successfully';
-
-      const stored = getStoredCategories().filter((c) => c.id !== id && c.categoryId !== id);
-      saveStoredCategories(stored);
-
-      return { message };
-    } catch (error: any) {
-      if (error?.message && !error.message.includes('fetch')) {
-        throw error;
-      }
-
-      const stored = getStoredCategories().filter((c) => c.id !== id && c.categoryId !== id);
-      saveStoredCategories(stored);
-
-      return { message: 'Product category deleted successfully' };
+    if (!response.ok) {
+      const errMsg = json?.message || 'Failed to delete category.';
+      throw new Error(Array.isArray(errMsg) ? errMsg.join(', ') : errMsg);
     }
+
+    const message = json?.message || 'Product category deleted successfully';
+    return { message };
   },
 
   /**

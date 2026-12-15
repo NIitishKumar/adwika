@@ -14,8 +14,8 @@ import { CartDrawer, CartPage } from '@/features/cart';
 import { MyOrdersPage } from '@/features/orders';
 import { AdminRoutes, GlobalToastContainer } from '@/features/admin';
 import { UnsubscribePage } from '@/features/stock-notifications';
-import { Product, RegionOption } from '@/types';
-import { REGIONS, CURRENCY_RATES } from '@/data/products';
+import { Product } from '@/types';
+import { CURRENCY_RATES } from '@/data/products';
 import { getCurrentUser, clearAuthSession, isLoggedIn } from '@/config/auth.config';
 import { useCartStore, useThemeStore } from '@/stores';
 
@@ -25,8 +25,7 @@ const AppContent: React.FC = () => {
   const isAdmin = location.pathname.startsWith('/admin');
   const isCartPage = location.pathname === '/cart' || location.pathname === '/bag';
 
-  // Regional & Currency State (Default INR)
-  const [currentRegion] = useState<RegionOption>(REGIONS[0]);
+  // Currency is fixed to Indian Rupee (INR)
 
   // Auth State — hydrate from sessionStorage on mount
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(() => getCurrentUser());
@@ -96,7 +95,7 @@ const AppContent: React.FC = () => {
   const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
 
-  const activeCurrency = CURRENCY_RATES[currentRegion.currency];
+  const activeCurrency = CURRENCY_RATES.INR;
   const isHomePage = location.pathname === '/';
   const storefrontTheme = useThemeStore((state) => state.theme);
   const isStorefrontLight = !isAdmin && !isHomePage && storefrontTheme === 'light';

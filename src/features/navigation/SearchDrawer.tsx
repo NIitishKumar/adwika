@@ -117,7 +117,7 @@ export const SearchDrawer: React.FC<SearchDrawerProps> = ({
 
         {/* Quick tags */}
         <div className="flex flex-wrap gap-2">
-          {['Kurtis', 'Suits', 'Co-ords', 'Shirts', 'Sarees', 'Chanderi', 'Zari', 'Raw Silk'].map((tag) => (
+          {['Kurtis', 'Suits', 'Co-ords', 'Shirts', 'Chanderi', 'Zari', 'Raw Silk'].map((tag) => (
             <button
               key={tag}
               onClick={() => setSearchTerm(tag)}

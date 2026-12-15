@@ -63,6 +63,14 @@ export function getCurrentUser(): AuthUser | null {
 }
 
 /**
+ * Check whether the current authenticated user has an admin role.
+ */
+export function isAdminUser(): boolean {
+  const role = getCurrentUser()?.role?.toUpperCase();
+  return role === 'ADMIN' || role === 'SUPER_ADMIN';
+}
+
+/**
  * Get the stored JWT token, or `null` if not logged in.
  */
 export function getAuthToken(): string | null {

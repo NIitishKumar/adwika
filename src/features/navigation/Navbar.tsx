@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { Menu, X, ShoppingBag, User, Search, Shield, Sun, Moon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useCategoryStore, useThemeStore } from '@/stores';
-import { isLoggedIn as checkIsLoggedIn } from '@/config/auth.config';
+import { isLoggedIn as checkIsLoggedIn, isAdminUser } from '@/config/auth.config';
 
 interface NavbarProps {
   onOpenAccountModal: () => void;
@@ -31,6 +31,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   isLoggedIn: propIsLoggedIn,
 }) => {
   const isUserLoggedIn = propIsLoggedIn !== undefined ? propIsLoggedIn : checkIsLoggedIn();
+  const showAdminConsole = isUserLoggedIn && isAdminUser();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const categories = useCategoryStore((state) => state.categories);
@@ -231,13 +232,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span className="hidden lg:inline">ACCOUNT</span>
           </button>
 
-          {/* Admin Portal - Only visible when user is logged in */}
-          {isUserLoggedIn && (
+          {/* Admin Portal - Only visible when user is an admin */}
+          {showAdminConsole && (
             <button
-              onClick={() => navigate('/admin/fit-sizes')}
+              onClick={() => navigate('/admin')}
               className="text-neutral-400 hover:text-[#c9a87c] transition-colors p-1 flex items-center gap-1 text-[11px] tracking-luxury uppercase"
               aria-label="Admin Console"
-              title="Admin Console · Fit Sizes CRUD"
+              title="Admin Console"
             >
               <Shield size={14} className="text-[#c9a87c]" />
               <span className="hidden xl:inline">ADMIN</span>
@@ -304,10 +305,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <User size={14} />
                 <span>Account</span>
               </button>
-              {isUserLoggedIn && (
+              {showAdminConsole && (
                 <button
                   onClick={() => {
-                    navigate('/admin/fit-sizes');
+                    navigate('/admin');
                     setMobileMenuOpen(false);
                   }}
                   className="text-xs tracking-wider uppercase text-[#c9a87c] hover:text-white flex items-center gap-1.5 font-mono"

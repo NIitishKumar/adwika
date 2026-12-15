@@ -16,7 +16,7 @@ import { AdminRoutes, GlobalToastContainer } from '@/features/admin';
 import { UnsubscribePage } from '@/features/stock-notifications';
 import { Product } from '@/types';
 import { CURRENCY_RATES } from '@/data/products';
-import { getCurrentUser, clearAuthSession, isLoggedIn } from '@/config/auth.config';
+import { getCurrentUser, clearAuthSession, isLoggedIn, isAdminUser } from '@/config/auth.config';
 import { useCartStore, useThemeStore } from '@/stores';
 
 const AppContent: React.FC = () => {
@@ -132,10 +132,10 @@ const AppContent: React.FC = () => {
       {/* Main Routed Content */}
       <main className="flex-1">
         <Routes>
-          {/* Admin Routes — protected, requires login */}
+          {/* Admin Routes — protected, requires admin role */}
           <Route
             path="/admin/*"
-            element={isLoggedIn() ? <AdminRoutes /> : <Navigate to="/" replace />}
+            element={isAdminUser() ? <AdminRoutes /> : <Navigate to="/" replace />}
           />
 
           {/* Storefront Routes */}

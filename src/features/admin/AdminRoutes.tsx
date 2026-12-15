@@ -27,7 +27,7 @@ export const AdminRoutes: React.FC = () => {
         <Route path="fit-sizes" element={<FitSizePage />} />
         <Route path="product-colors" element={<ProductColorListPage />} />
         {/* Fallback */}
-        <Route path="*" element={<Navigate to="/admin/fit-sizes" replace />} />
+        <Route path="*" element={<Navigate to="/admin" replace />} />
       </Routes>
     </AdminLayout>
   );

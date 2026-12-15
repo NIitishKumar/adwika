@@ -18,7 +18,7 @@ const DEFAULT_NAV_LINKS: { label: string; path: string; badge?: string }[] = [
   { label: 'SUITS', path: '/suits' },
   { label: 'CO-ORDS', path: '/coords' },
   { label: 'SHIRTS', path: '/shirts' },
-  { label: 'SAREES', path: '/saree', badge: 'SOON' },
+  { label: 'SAREES', path: '/saree', badge: 'COMING SOON' },
   { label: 'JOURNAL', path: '/journal' },
   { label: 'ABOUT', path: '/about' },
 ];
@@ -71,9 +71,17 @@ export const Navbar: React.FC<NavbarProps> = ({
         return {
           label: isSaree ? 'SAREES' : upper,
           path,
-          badge: isSaree ? 'SOON' : undefined,
+          badge: isSaree ? 'COMING SOON' : undefined,
         };
       });
+
+    if (!seenSaree) {
+      catLinks.push({
+        label: 'SAREES',
+        path: '/saree',
+        badge: 'COMING SOON',
+      });
+    }
 
     return [
       ...catLinks,
@@ -125,7 +133,14 @@ export const Navbar: React.FC<NavbarProps> = ({
               >
                 <span>{link.label}</span>
                 {link.badge && (
-                  <span className="text-[8px] font-mono tracking-wider px-1 py-0.2 bg-amber-900/60 text-amber-200 border border-amber-600/40 rounded-none">
+                  <span
+                    className={cn(
+                      'text-[8px] font-mono tracking-wider px-1.5 py-0.5 border whitespace-nowrap',
+                      isLight
+                        ? 'bg-[#f5efe8] text-[#8b633b] border-[#d6c4b2]'
+                        : 'bg-amber-900/60 text-amber-200 border-amber-600/40'
+                    )}
+                  >
                     {link.badge}
                   </span>
                 )}
@@ -299,9 +314,14 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 key={link.label}
                 onClick={() => handleLinkClick(link.path)}
-                className="text-sm tracking-widest uppercase text-neutral-300 hover:text-adwika-sand transition-colors"
+                className="text-sm tracking-widest uppercase text-neutral-300 hover:text-adwika-sand transition-colors inline-flex items-center justify-center gap-2"
               >
-                {link.label}
+                <span>{link.label}</span>
+                {link.badge && (
+                  <span className="text-[8px] font-mono tracking-wider px-1.5 py-0.5 bg-amber-900/60 text-amber-200 border border-amber-600/40">
+                    {link.badge}
+                  </span>
+                )}
               </button>
             ))}
             <div className="pt-4 border-t border-neutral-800 flex items-center justify-center gap-6">

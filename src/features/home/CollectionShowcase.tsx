@@ -67,6 +67,14 @@ export const CollectionShowcase: React.FC<CollectionShowcaseProps> = ({
         };
       });
 
+    if (!seenSaree) {
+      mapped.push({
+        label: 'SAREES',
+        value: 'SAREES',
+        badge: 'COMING SOON',
+      });
+    }
+
     return [{ label: 'ALL', value: 'ALL' }, ...mapped];
   }, [storeCategories]);
 

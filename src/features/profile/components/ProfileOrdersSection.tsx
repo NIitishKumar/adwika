@@ -4,11 +4,13 @@ import { Package, ArrowRight, Loader2 } from 'lucide-react';
 import {
   orderService,
   Order,
+  OrderPagination,
   OrderCard,
   OrderDetailModal,
   CancelOrderModal,
 } from '@/features/orders';
 import { Button } from '@/components/ui';
+import { Pagination } from '@/components/common';
 import { useThemeStore } from '@/stores';
 import { cn } from '@/lib/utils';
 import { getCurrentUser } from '@/config/auth.config';
@@ -18,6 +20,16 @@ export const ProfileOrdersSection: React.FC = () => {
   const navigate = useNavigate();
   const isLight = useThemeStore((state) => state.theme === 'light');
   const [orders, setOrders] = useState<Order[]>([]);
+  const [pagination, setPagination] = useState<OrderPagination>({
+    page: 1,
+    limit: 10,
+    total: 0,
+    totalPages: 1,
+    hasNextPage: false,
+    hasPrevPage: false,
+  });
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [limit, setLimit] = useState<number>(10);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [cancellingOrder, setCancellingOrder] = useState<Order | null>(null);
@@ -28,8 +40,13 @@ export const ProfileOrdersSection: React.FC = () => {
   const loadOrders = useCallback(async () => {
     setIsLoading(true);
     try {
-      const list = await orderService.getMyOrders(isAdmin ? { myOrders: true } : undefined);
+      const { orders: list, pagination: pag } = await orderService.getMyOrdersPaginated({
+        page: currentPage,
+        limit,
+        ...(isAdmin ? { myOrders: true } : {}),
+      });
       setOrders(list);
+      setPagination(pag);
     } catch (err: any) {
       showToast({
         type: 'error',
@@ -39,7 +56,7 @@ export const ProfileOrdersSection: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [isAdmin]);
+  }, [currentPage, limit, isAdmin]);
 
   useEffect(() => {
     loadOrders();
@@ -126,7 +143,7 @@ export const ProfileOrdersSection: React.FC = () => {
         </div>
       ) : (
         <div className="space-y-4">
-          {orders.slice(0, 5).map((order) => (
+          {orders.map((order) => (
             <OrderCard
               key={order.id || order._id || order.orderNumber}
               order={order}
@@ -134,6 +151,23 @@ export const ProfileOrdersSection: React.FC = () => {
               onCancelOrder={(ord) => setCancellingOrder(ord)}
             />
           ))}
+
+          <Pagination
+            page={pagination.page}
+            totalPages={pagination.totalPages}
+            total={pagination.total}
+            limit={limit}
+            onLimitChange={(nextLimit) => {
+              setLimit(nextLimit);
+              setCurrentPage(1);
+            }}
+            hasNextPage={pagination.hasNextPage}
+            hasPrevPage={pagination.hasPrevPage}
+            onPageChange={(nextPage) => setCurrentPage(nextPage)}
+            isLoading={isLoading}
+            itemLabel="orders"
+            className="mt-4"
+          />
         </div>
       )}
 

@@ -34,6 +34,7 @@ import {
   AdminOrderPagination,
 } from '@/features/admin';
 import { Modal, Button } from '@/components/ui';
+import { Pagination } from '@/components/common';
 import { showToast } from '@/config/toast.config';
 import { useAdminTheme } from '../../context/AdminThemeContext';
 import { cn } from '@/lib/utils';
@@ -1183,58 +1184,28 @@ export const AdminOrdersPage: React.FC = () => {
         {orders.length > 0 && (
           <div
             className={cn(
-              'p-3.5 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono transition-colors',
+              'p-3.5 border-t transition-colors',
               isLight
-                ? 'bg-[#faf7f2] border-[#e8e4de] text-[#78716c]'
-                : 'bg-[#181614] border-[#2e2a27] text-neutral-400'
+                ? 'bg-[#faf7f2] border-[#e8e4de]'
+                : 'bg-[#181614] border-[#2e2a27]'
             )}
           >
-            <div className="flex items-center gap-2">
-              <span>Show</span>
-              <select
-                value={limit}
-                onChange={(e) => {
-                  setLimit(Number(e.target.value));
-                  setCurrentPage(1);
-                }}
-                className={cn(
-                  'px-2 py-1 rounded border outline-none font-mono text-xs',
-                  isLight
-                    ? 'bg-white border-[#e8e4de] text-[#1c1917]'
-                    : 'bg-[#1b1917] border-[#332e29] text-neutral-200'
-                )}
-              >
-                <option value={10}>10</option>
-                <option value={20}>20</option>
-                <option value={50}>50</option>
-              </select>
-              <span>per page</span>
-              <span className="text-neutral-500 ml-2">
-                (Page {pagination.page} of {pagination.totalPages || 1} · Total {pagination.total} orders)
-              </span>
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                disabled={currentPage <= 1 || isLoading}
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                className="px-2.5 py-1.5 rounded border border-[#332e29] bg-[#191715] text-neutral-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#24201c] transition-colors cursor-pointer flex items-center gap-1"
-              >
-                <ChevronLeft size={13} />
-                <span>Prev</span>
-              </button>
-
-              <button
-                type="button"
-                disabled={currentPage >= pagination.totalPages || isLoading}
-                onClick={() => setCurrentPage((p) => p + 1)}
-                className="px-2.5 py-1.5 rounded border border-[#332e29] bg-[#191715] text-neutral-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#24201c] transition-colors cursor-pointer flex items-center gap-1"
-              >
-                <span>Next</span>
-                <ChevronRight size={13} />
-              </button>
-            </div>
+            <Pagination
+              page={pagination.page}
+              totalPages={pagination.totalPages || 1}
+              total={pagination.total}
+              limit={limit}
+              limitOptions={[10, 20, 50]}
+              onLimitChange={(nextLimit) => {
+                setLimit(nextLimit);
+                setCurrentPage(1);
+              }}
+              onPageChange={(nextPage) => setCurrentPage(nextPage)}
+              isLoading={isLoading}
+              variant={isLight ? 'light' : 'dark'}
+              itemLabel="orders"
+              className="border-t-0 pt-0"
+            />
           </div>
         )}
       </div>

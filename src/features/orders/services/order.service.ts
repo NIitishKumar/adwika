@@ -4,6 +4,8 @@ import {
   PlaceOrderDto,
   UpdateOrderStatusDto,
   GetMyOrdersParams,
+  OrderPagination,
+  PaginatedOrdersResponse,
 } from '../types/order.types';
 import {
   QueryAdminOrderDto,
@@ -208,6 +210,58 @@ export const orderService = {
 
     const data = await res.json();
     return extractOrderList(data);
+  },
+
+  /**
+   * GET /api/v1/orders (with pagination metadata from API response)
+   */
+  async getMyOrdersPaginated(params?: GetMyOrdersParams): Promise<PaginatedOrdersResponse> {
+    const query = new URLSearchParams();
+    if (params?.orderStatus || params?.status) {
+      const st = (params.orderStatus || params.status || '').toUpperCase();
+      if (st && st !== 'ALL') query.set('orderStatus', st);
+    }
+    if (params?.paymentStatus && params.paymentStatus !== 'ALL') {
+      query.set('paymentStatus', params.paymentStatus);
+    }
+    if (params?.myOrders) {
+      query.set('myOrders', 'true');
+    }
+    if (params?.page) query.set('page', String(params.page));
+    if (params?.limit) query.set('limit', String(params.limit));
+
+    const queryString = query.toString() ? `?${query.toString()}` : '';
+
+    let res = await authFetch(`${API_BASE_URL}/orders${queryString}`);
+    if (res.status === 404) {
+      res = await authFetch(`${API_BASE_URL}/orders/my-orders${queryString}`);
+    }
+
+    if (!res.ok) {
+      const errData = await res.json().catch(() => null);
+      throw new Error(errData?.message || 'Failed to fetch orders.');
+    }
+
+    const raw = await res.json();
+    const orders = extractOrderList(raw);
+    const rawPag = raw?.pagination || raw?.data?.pagination || raw?.meta || {};
+    const page = Number(rawPag.page ?? params?.page ?? 1);
+    const limit = Number(rawPag.limit ?? params?.limit ?? (orders.length || 10));
+    const total = Number(rawPag.total ?? orders.length);
+    const totalPages = Number(rawPag.totalPages ?? (Math.ceil(total / Math.max(limit, 1)) || 1));
+
+    const pagination: OrderPagination = {
+      page,
+      limit,
+      total,
+      totalPages,
+      hasNextPage:
+        rawPag.hasNextPage !== undefined ? Boolean(rawPag.hasNextPage) : page < totalPages,
+      hasPrevPage:
+        rawPag.hasPrevPage !== undefined ? Boolean(rawPag.hasPrevPage) : page > 1,
+    };
+
+    return { orders, pagination };
   },
 
   /**

@@ -352,7 +352,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
       <nav
         aria-label="Profile sections"
         className={cn(
-          'mb-8 border-b overflow-x-auto no-scrollbar',
+          'mb-8 border-b overflow-x-auto overflow-y-hidden no-scrollbar',
           isLight ? 'border-[#e8e4de]' : 'border-neutral-800/80'
         )}
       >
@@ -368,7 +368,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                 aria-selected={isActive}
                 onClick={() => setActiveTab(tab.id)}
                 className={cn(
-                  'relative flex items-center gap-2 px-3.5 sm:px-5 py-3 text-[11px] sm:text-xs uppercase tracking-widest transition-colors whitespace-nowrap border-b-2 -mb-[1px]',
+                  'relative flex items-center gap-2 px-3.5 sm:px-5 py-3 text-[11px] sm:text-xs uppercase tracking-widest transition-colors whitespace-nowrap border-b-2',
                   isActive
                     ? isLight
                       ? 'border-[#54382c] text-[#54382c] font-semibold bg-[#f5efe8]/60'

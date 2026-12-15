@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CurrencyConfig } from '@/types';
-import { Order } from '../types/order.types';
+import { Order, OrderPagination } from '../types/order.types';
 import { orderService } from '../services/order.service';
 import { OrderCard } from '../components/OrderCard';
 import { OrderDetailModal } from '../components/OrderDetailModal';
 import { CancelOrderModal } from '../components/CancelOrderModal';
 import { Button } from '@/components/ui';
+import { Pagination } from '@/components/common';
 import { Package, ArrowLeft, Loader2, Sparkles, Inbox } from 'lucide-react';
 import { showToast } from '@/config/toast.config';
 import { isLoggedIn, getCurrentUser } from '@/config/auth.config';
@@ -29,6 +30,16 @@ const STATUS_FILTERS: { label: string; value: string }[] = [
 export const MyOrdersPage: React.FC<MyOrdersPageProps> = ({ onOpenAccountModal }) => {
   const navigate = useNavigate();
   const [orders, setOrders] = useState<Order[]>([]);
+  const [pagination, setPagination] = useState<OrderPagination>({
+    page: 1,
+    limit: 10,
+    total: 0,
+    totalPages: 1,
+    hasNextPage: false,
+    hasPrevPage: false,
+  });
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [limit, setLimit] = useState<number>(10);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [activeFilter, setActiveFilter] = useState<string>('ALL');
 
@@ -50,11 +61,14 @@ export const MyOrdersPage: React.FC<MyOrdersPageProps> = ({ onOpenAccountModal }
     }
     setIsLoading(true);
     try {
-      const list = await orderService.getMyOrders({
+      const { orders: list, pagination: pag } = await orderService.getMyOrdersPaginated({
+        page: currentPage,
+        limit,
         ...(activeFilter !== 'ALL' ? { orderStatus: activeFilter } : {}),
         ...(isAdminUser ? { myOrders: true } : {}),
       });
       setOrders(list);
+      setPagination(pag);
     } catch (err: any) {
       console.error('Failed to fetch user orders:', err);
       showToast({
@@ -65,7 +79,7 @@ export const MyOrdersPage: React.FC<MyOrdersPageProps> = ({ onOpenAccountModal }
     } finally {
       setIsLoading(false);
     }
-  }, [activeFilter, loggedIn, isAdminUser]);
+  }, [activeFilter, currentPage, limit, loggedIn, isAdminUser]);
 
   const handleViewOrderDetails = useCallback(async (ord: Order) => {
     setSelectedOrder(ord);
@@ -142,7 +156,10 @@ export const MyOrdersPage: React.FC<MyOrdersPageProps> = ({ onOpenAccountModal }
               <button
                 key={f.value}
                 type="button"
-                onClick={() => setActiveFilter(f.value)}
+                onClick={() => {
+                  setActiveFilter(f.value);
+                  setCurrentPage(1);
+                }}
                 className={`px-3 py-1.5 rounded-full text-xs font-sans whitespace-nowrap uppercase tracking-wider transition-colors ${
                   activeFilter === f.value
                     ? 'bg-[#c9a87c] text-black font-medium'
@@ -219,6 +236,26 @@ export const MyOrdersPage: React.FC<MyOrdersPageProps> = ({ onOpenAccountModal }
                 onCancelOrder={(ord) => setCancellingOrder(ord)}
               />
             ))}
+
+            <Pagination
+              page={pagination.page}
+              totalPages={pagination.totalPages}
+              total={pagination.total}
+              limit={limit}
+              onLimitChange={(nextLimit) => {
+                setLimit(nextLimit);
+                setCurrentPage(1);
+              }}
+              hasNextPage={pagination.hasNextPage}
+              hasPrevPage={pagination.hasPrevPage}
+              onPageChange={(nextPage) => {
+                setCurrentPage(nextPage);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              isLoading={isLoading}
+              itemLabel="orders"
+              className="mt-6"
+            />
           </div>
         )}
       </div>

@@ -118,3 +118,17 @@ export interface GetMyOrdersParams {
   page?: number;
   limit?: number;
 }
+
+export interface OrderPagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPrevPage: boolean;
+}
+
+export interface PaginatedOrdersResponse {
+  orders: Order[];
+  pagination: OrderPagination;
+}

@@ -887,3 +887,12 @@
   border-color: #ddd6fe !important;
   color: #5b21b6 !important;
 }
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

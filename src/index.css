@@ -666,10 +666,12 @@
 .storefront-light .bg-\[\#0a0a0c\],
 .storefront-light .bg-\[\#0b0a0b\],
 .storefront-light .bg-\[\#0c0b0e\],
+.storefront-light .bg-\[\#0c0c10\],
 .storefront-light .bg-\[\#0d0d0f\],
 .storefront-light .bg-\[\#0e0e11\],
 .storefront-light .bg-black,
-.storefront-light .bg-neutral-950 {
+.storefront-light .bg-neutral-950,
+.storefront-light .bg-neutral-950\/60 {
   background-color: #faf8f5 !important;
 }
 

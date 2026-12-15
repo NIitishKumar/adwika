@@ -14,6 +14,7 @@ interface NavbarProps {
 }
 
 const DEFAULT_NAV_LINKS: { label: string; path: string; badge?: string }[] = [
+  { label: 'HOME', path: '/' },
   { label: 'KURTIS', path: '/kurtis' },
   { label: 'SUITS', path: '/suits' },
   { label: 'CO-ORDS', path: '/coords' },
@@ -84,6 +85,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     }
 
     return [
+      { label: 'HOME', path: '/' },
       ...catLinks,
       { label: 'JOURNAL', path: '/journal' },
       { label: 'ABOUT', path: '/about' },

@@ -12,6 +12,7 @@ import { AccountModal, LoginPage } from '@/features/auth';
 import type { AuthUser } from '@/features/auth';
 import { CartDrawer, CartPage } from '@/features/cart';
 import { MyOrdersPage } from '@/features/orders';
+import { ProfilePage } from '@/features/profile';
 import { AdminRoutes, GlobalToastContainer } from '@/features/admin';
 import { UnsubscribePage } from '@/features/stock-notifications';
 import { Product } from '@/types';
@@ -273,6 +274,16 @@ const AppContent: React.FC = () => {
             }
           />
           <Route path="/my-orders" element={<Navigate to="/orders" replace />} />
+          <Route
+            path="/profile"
+            element={
+              <ProfilePage
+                currentUser={currentUser}
+                onOpenAccountModal={() => setIsAccountModalOpen(true)}
+                onLogout={handleLogout}
+              />
+            }
+          />
           <Route path="/unsubscribe" element={<UnsubscribePage />} />
           {/* Fallback */}
           <Route path="*" element={<Navigate to="/" replace />} />

@@ -110,7 +110,7 @@ export const authService = {
 
   /**
    * Register with name, email, password, optional phone
-   * POST /api/v1/users/signup (or /auth/signup)
+   * POST /api/v1/users
    */
   async signup(payload: {
     name: string;
@@ -118,21 +118,12 @@ export const authService = {
     password?: string;
     phone?: string;
   }): Promise<any> {
-    let response = await fetch(`${API_BASE_URL}/users/signup`, {
+    const response = await fetch(`${API_BASE_URL}/users`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
       body: JSON.stringify(payload),
     });
-
-    if (response.status === 404) {
-      response = await fetch(`${API_BASE_URL}/auth/signup`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify(payload),
-      });
-    }
 
     const data = await response.json().catch(() => null);
     if (!response.ok) {
@@ -175,17 +166,67 @@ export const authService = {
 
   /**
    * Get current logged-in user profile
-   * GET /api/v1/users/me (or /auth/me)
+   * GET /api/v1/profile
    */
   async getMe(): Promise<any> {
-    let response = await authFetch(`${API_BASE_URL}/users/me`);
-    if (response.status === 404) {
-      response = await authFetch(`${API_BASE_URL}/auth/me`);
-    }
-
+    const response = await authFetch(`${API_BASE_URL}/profile`);
     const data = await response.json().catch(() => null);
     if (!response.ok) {
       throw new Error(data?.message || 'Failed to fetch user profile.');
+    }
+    return data;
+  },
+
+  /**
+   * Step 1: Send forgot-password OTP
+   * POST /api/v1/users/forgot-password
+   */
+  async forgotPassword(email: string): Promise<{ message: string; data: { cooldownSeconds: number; expiresInSeconds: number } }> {
+    const response = await fetch(`${API_BASE_URL}/users/forgot-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ email }),
+    });
+    const data = await response.json().catch(() => null);
+    if (!response.ok) {
+      throw new Error(data?.message || 'Failed to send password reset OTP.');
+    }
+    return data;
+  },
+
+  /**
+   * Step 2: Verify forgot-password OTP
+   * POST /api/v1/users/forgot-password/verify-otp
+   */
+  async verifyForgotPasswordOtp(email: string, otp: string): Promise<{ message: string; data: { resetToken: string; expiresInSeconds: number } }> {
+    const response = await fetch(`${API_BASE_URL}/users/forgot-password/verify-otp`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ email, otp }),
+    });
+    const data = await response.json().catch(() => null);
+    if (!response.ok) {
+      throw new Error(data?.message || 'Invalid or expired OTP.');
+    }
+    return data;
+  },
+
+  /**
+   * Step 3: Reset password with resetToken
+   * POST /api/v1/users/reset-password
+   */
+  async resetPassword(payload: { resetToken: string; newPassword: string; confirmPassword: string }): Promise<any> {
+    const response = await fetch(`${API_BASE_URL}/users/reset-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(payload),
+    });
+    const data = await response.json().catch(() => null);
+    if (!response.ok) {
+      throw new Error(data?.message || 'Failed to reset password.');
     }
     return data;
   },

@@ -221,15 +221,21 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span className="hidden xl:inline">SEARCH</span>
           </button>
 
-          {/* Account */}
+          {/* Account / Profile */}
           <button
-            onClick={onOpenAccountModal}
+            onClick={() => {
+              if (isUserLoggedIn) {
+                handleLinkClick('/profile');
+              } else {
+                onOpenAccountModal();
+              }
+            }}
             className="text-neutral-300 hover:text-white transition-colors p-1 flex items-center gap-1.5 text-[11px] tracking-luxury uppercase"
-            aria-label="Account Login"
-            title="Client Sanctuary"
+            aria-label={isUserLoggedIn ? 'My Profile' : 'Account Login'}
+            title={isUserLoggedIn ? 'Patron Profile' : 'Client Sanctuary'}
           >
             <User size={15} />
-            <span className="hidden lg:inline">ACCOUNT</span>
+            <span className="hidden lg:inline">{isUserLoggedIn ? 'PROFILE' : 'ACCOUNT'}</span>
           </button>
 
           {/* Admin Portal - Only visible when user is an admin */}
@@ -297,13 +303,17 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="pt-4 border-t border-neutral-800 flex items-center justify-center gap-6">
               <button
                 onClick={() => {
-                  onOpenAccountModal();
-                  setMobileMenuOpen(false);
+                  if (isUserLoggedIn) {
+                    handleLinkClick('/profile');
+                  } else {
+                    onOpenAccountModal();
+                    setMobileMenuOpen(false);
+                  }
                 }}
                 className="text-xs tracking-wider uppercase text-neutral-400 hover:text-white flex items-center gap-2"
               >
                 <User size={14} />
-                <span>Account</span>
+                <span>{isUserLoggedIn ? 'Profile' : 'Account'}</span>
               </button>
               {showAdminConsole && (
                 <button

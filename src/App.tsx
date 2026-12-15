@@ -7,7 +7,7 @@ import { ProductDetailPage } from '@/features/products/pages/ProductDetailPage';
 import { CraftPage } from '@/features/craft/CraftPage';
 import { JournalPage } from '@/features/journal/JournalPage';
 import { AboutPage } from '@/features/about/AboutPage';
-import { ProductQuickView } from '@/features/products';
+import { ProductQuickView, SareesComingSoonPage } from '@/features/products';
 import { AccountModal, LoginPage } from '@/features/auth';
 import type { AuthUser } from '@/features/auth';
 import { CartDrawer, CartPage } from '@/features/cart';
@@ -202,19 +202,9 @@ const AppContent: React.FC = () => {
               />
             }
           />
-          <Route
-            path="/sarees"
-            element={
-              <CategoryPage
-                category="SAREES"
-                title="Sarees (Coming Soon)"
-                subtitle="Handwoven heirlooms in tissue silk, Banarasi zari, and pure organza drapes."
-                heroImage="/images/editorial-detail.jpg"
-                currency={activeCurrency}
-                onQuickView={(p) => setQuickViewProduct(p)}
-              />
-            }
-          />
+          <Route path="/sarees" element={<SareesComingSoonPage />} />
+          <Route path="/category/sarees" element={<SareesComingSoonPage />} />
+          <Route path="/category/saree" element={<SareesComingSoonPage />} />
           <Route
             path="/category/:slug"
             element={

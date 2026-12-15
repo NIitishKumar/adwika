@@ -417,7 +417,38 @@
 .admin-portal-white .bg-purple-950\/30,
 .admin-portal-white .bg-purple-950\/40,
 .admin-portal-white .bg-purple-950\/50,
-.admin-portal-white .bg-purple-950\/60,
+.admin-portal-white .bg-purple-950\/60 {
+  background-color: #f5f3ff !important;
+  color: #5b21b6 !important;
+  border-color: #ddd6fe !important;
+}
+
+/* Primary Filled & Solid Accent Buttons in Admin Light Mode */
+.admin-portal-white button.bg-neutral-100 {
+  background-color: #54382c !important;
+  border-color: #54382c !important;
+  color: #ffffff !important;
+}
+
+.admin-portal-white button.bg-neutral-100:hover {
+  background-color: #3e271d !important;
+  border-color: #3e271d !important;
+  color: #ffffff !important;
+}
+
+.admin-portal-white button.bg-neutral-100 *,
+.admin-portal-white button.bg-\[\#54382c\],
+.admin-portal-white button.bg-\[\#54382c\] *,
+.admin-portal-white button.bg-purple-600,
+.admin-portal-white button.bg-purple-600 *,
+.admin-portal-white button.bg-emerald-600,
+.admin-portal-white button.bg-emerald-600 *,
+.admin-portal-white button.bg-rose-700,
+.admin-portal-white button.bg-rose-700 *,
+.admin-portal-white button.bg-red-800,
+.admin-portal-white button.bg-red-800 * {
+  color: #ffffff !important;
+}
 .admin-portal-white .bg-purple-950\/70,
 .admin-portal-white .bg-purple-950\/80 {
   background-color: #faf5ff !important;
@@ -610,8 +641,8 @@
   color: #1c1917 !important;
 }
 
-.storefront-light img[alt="Adwika"],
-.storefront-light img[src*="adwika-logo"] {
+.storefront-light img[alt="Adwika"]:not([src*="adwika-logo-en-light"]),
+.storefront-light img[src*="adwika-logo"]:not([src*="adwika-logo-en-light"]) {
   filter: invert(1) grayscale(1) contrast(175%) !important;
   mix-blend-mode: multiply !important;
 }
@@ -765,6 +796,8 @@
 .storefront-light button.bg-\[\#54382c\],
 .storefront-light button.bg-\[\#54382c\] *,
 .storefront-light .bg-adwika-bindi,
+.storefront-light .bg-black\/50,
+.storefront-light .bg-black\/50 *,
 .storefront-light .bg-black\/60,
 .storefront-light .bg-black\/60 *,
 .storefront-light .bg-black\/70,
@@ -814,4 +847,43 @@
 
 .storefront-light .text-purple-300 {
   color: #6d28d9 !important;
+}
+
+/* Semantic Status Badges in Storefront Light Mode */
+.storefront-light .bg-emerald-950\/30,
+.storefront-light .bg-emerald-950\/50,
+.storefront-light .bg-emerald-950\/70 {
+  background-color: #ecfdf5 !important;
+  border-color: #a7f3d0 !important;
+  color: #065f46 !important;
+}
+
+.storefront-light .bg-amber-950\/30,
+.storefront-light .bg-amber-950\/50,
+.storefront-light .bg-amber-950\/70 {
+  background-color: #fffbeb !important;
+  border-color: #fde68a !important;
+  color: #92400e !important;
+}
+
+.storefront-light .bg-rose-950\/30,
+.storefront-light .bg-rose-950\/50,
+.storefront-light .bg-rose-950\/70,
+.storefront-light .bg-red-950\/30 {
+  background-color: #fff1f2 !important;
+  border-color: #fecdd3 !important;
+  color: #9f1239 !important;
+}
+
+.storefront-light .bg-blue-950\/70 {
+  background-color: #eff6ff !important;
+  border-color: #bfdbfe !important;
+  color: #1d4ed8 !important;
+}
+
+.storefront-light .bg-purple-950\/50,
+.storefront-light .bg-purple-950\/70 {
+  background-color: #f5f3ff !important;
+  border-color: #ddd6fe !important;
+  color: #5b21b6 !important;
 }

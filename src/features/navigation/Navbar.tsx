@@ -53,7 +53,6 @@ export const Navbar: React.FC<NavbarProps> = ({
       else if (rawSlug === 'suits' || rawSlug === 'suit') path = '/suits';
       else if (rawSlug === 'co-ords' || rawSlug === 'coords') path = '/coords';
       else if (rawSlug === 'shirts' || rawSlug === 'shirt') path = '/shirts';
-      else if (rawSlug === 'sarees' || rawSlug === 'saree') path = '/sarees';
 
       const upper = c.title ? c.title.toUpperCase() : 'COLLECTION';
       return {
@@ -173,15 +172,11 @@ export const Navbar: React.FC<NavbarProps> = ({
           }}
           title="Adwika — Return to Home"
         >
-          <div
-            className="relative h-8 sm:h-9 md:h-10 overflow-hidden flex items-center shrink-0"
-            style={{ aspectRatio: '2.25 / 1' }}
-          >
+          <div className="relative h-3.5 sm:h-4 flex items-center shrink-0">
             <img
-              src="/images/adwika-logo.png"
+              src={isLight ? '/images/adwika-logo-en-light.png' : '/images/adwika-logo-en.png'}
               alt="Adwika"
-              className="h-full w-auto max-w-none object-left object-contain mix-blend-screen filter contrast-125 brightness-110 transition-all duration-300 group-hover:brightness-125 group-hover:scale-105"
-              style={{ clipPath: 'inset(0 44% 0 0)' }}
+              className="h-full w-auto object-contain transition-all duration-300 group-hover:brightness-110 group-hover:scale-105"
             />
           </div>
         </div>
@@ -278,15 +273,11 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="lg:hidden bg-black/95 border-b border-neutral-800 px-6 py-8 animate-fadeIn text-center">
           {/* Mobile menu logo */}
           <div className="flex justify-center mb-6 pb-4 border-b border-neutral-900">
-            <div
-              className="relative h-9 overflow-hidden flex items-center shrink-0"
-              style={{ aspectRatio: '2.25 / 1' }}
-            >
+            <div className="relative h-4 flex items-center shrink-0">
               <img
-                src="/images/adwika-logo.png"
+                src={isLight ? '/images/adwika-logo-en-light.png' : '/images/adwika-logo-en.png'}
                 alt="Adwika"
-                className="h-full w-auto max-w-none object-left object-contain mix-blend-screen"
-                style={{ clipPath: 'inset(0 44% 0 0)' }}
+                className="h-full w-auto object-contain"
               />
             </div>
           </div>

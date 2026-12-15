@@ -1335,6 +1335,11 @@ export const AdminOrdersPage: React.FC = () => {
                 variant="filled"
                 size="sm"
                 isLoading={isSubmittingStatus}
+                className={cn(
+                  isLight
+                    ? 'bg-[#54382c] border-[#54382c] text-white hover:bg-[#3e271d] hover:text-white'
+                    : 'bg-[#c9a87c] border-[#c9a87c] text-neutral-950 hover:bg-[#b89566] hover:text-neutral-950'
+                )}
               >
                 Save Status
               </Button>
@@ -1725,6 +1730,11 @@ export const AdminOrdersPage: React.FC = () => {
                 variant="filled"
                 size="sm"
                 isLoading={isSubmittingFullEdit}
+                className={cn(
+                  isLight
+                    ? 'bg-[#54382c] border-[#54382c] text-white hover:bg-[#3e271d] hover:text-white'
+                    : 'bg-[#c9a87c] border-[#c9a87c] text-neutral-950 hover:bg-[#b89566] hover:text-neutral-950'
+                )}
               >
                 Save Changes
               </Button>
@@ -2017,7 +2027,12 @@ export const AdminOrdersPage: React.FC = () => {
                 variant="filled"
                 size="sm"
                 onClick={() => setViewingOrder(null)}
-                className="text-xs"
+                className={cn(
+                  'text-xs',
+                  isLight
+                    ? 'bg-[#54382c] border-[#54382c] text-white hover:bg-[#3e271d] hover:text-white'
+                    : 'bg-[#c9a87c] border-[#c9a87c] text-neutral-950 hover:bg-[#b89566] hover:text-neutral-950'
+                )}
               >
                 Close Snapshot
               </Button>

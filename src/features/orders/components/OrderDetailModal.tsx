@@ -1,6 +1,8 @@
 import React from 'react';
 import { Modal, Button } from '@/components/ui';
 import { MapPin, Package, ShieldCheck, CreditCard, Ban, Loader2 } from 'lucide-react';
+import { useThemeStore } from '@/stores';
+import { cn } from '@/lib/utils';
 import { Order, OrderStatus, PaymentStatus } from '../types/order.types';
 
 interface OrderDetailModalProps {
@@ -11,76 +13,153 @@ interface OrderDetailModalProps {
   onOpenCancelModal?: (order: Order) => void;
 }
 
-export const getOrderStatusBadge = (status: OrderStatus) => {
+export const getOrderStatusBadge = (status: OrderStatus, isLight = useThemeStore.getState().theme === 'light') => {
   switch (status) {
     case 'PENDING':
       return (
-        <span className="px-2 py-0.5 rounded-full bg-neutral-800/90 border border-neutral-600/70 text-[10px] font-mono uppercase text-neutral-300">
+        <span
+          className={cn(
+            'px-2.5 py-0.5 rounded-full border text-[10px] font-mono uppercase font-medium',
+            isLight
+              ? 'bg-neutral-100 border-neutral-300 text-neutral-800'
+              : 'bg-neutral-800/90 border-neutral-600/70 text-neutral-300'
+          )}
+        >
           Pending
         </span>
       );
     case 'CONFIRMED':
       return (
-        <span className="px-2 py-0.5 rounded-full bg-blue-950/70 border border-blue-700/60 text-[10px] font-mono uppercase text-blue-300">
+        <span
+          className={cn(
+            'px-2.5 py-0.5 rounded-full border text-[10px] font-mono uppercase font-medium',
+            isLight
+              ? 'bg-blue-50 border-blue-300 text-blue-800'
+              : 'bg-blue-950/70 border-blue-700/60 text-blue-300'
+          )}
+        >
           Confirmed
         </span>
       );
     case 'PROCESSING':
       return (
-        <span className="px-2 py-0.5 rounded-full bg-amber-950/70 border border-amber-700/60 text-[10px] font-mono uppercase text-amber-300">
+        <span
+          className={cn(
+            'px-2.5 py-0.5 rounded-full border text-[10px] font-mono uppercase font-medium',
+            isLight
+              ? 'bg-amber-50 border-amber-300 text-amber-800'
+              : 'bg-amber-950/70 border-amber-700/60 text-amber-300'
+          )}
+        >
           In Atelier Crafting
         </span>
       );
     case 'SHIPPED':
       return (
-        <span className="px-2 py-0.5 rounded-full bg-purple-950/70 border border-purple-700/60 text-[10px] font-mono uppercase text-purple-300">
+        <span
+          className={cn(
+            'px-2.5 py-0.5 rounded-full border text-[10px] font-mono uppercase font-medium',
+            isLight
+              ? 'bg-purple-50 border-purple-300 text-purple-800'
+              : 'bg-purple-950/70 border-purple-700/60 text-purple-300'
+          )}
+        >
           Dispatched / En Route
         </span>
       );
     case 'DELIVERED':
       return (
-        <span className="px-2 py-0.5 rounded-full bg-emerald-950/70 border border-emerald-700/60 text-[10px] font-mono uppercase text-emerald-300">
+        <span
+          className={cn(
+            'px-2.5 py-0.5 rounded-full border text-[10px] font-mono uppercase font-medium',
+            isLight
+              ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+              : 'bg-emerald-950/70 border-emerald-700/60 text-emerald-300'
+          )}
+        >
           Delivered
         </span>
       );
     case 'CANCELLED':
       return (
-        <span className="px-2 py-0.5 rounded-full bg-rose-950/70 border border-rose-700/60 text-[10px] font-mono uppercase text-rose-300">
+        <span
+          className={cn(
+            'px-2.5 py-0.5 rounded-full border text-[10px] font-mono uppercase font-medium',
+            isLight
+              ? 'bg-rose-50 border-rose-300 text-rose-800'
+              : 'bg-rose-950/70 border-rose-700/60 text-rose-300'
+          )}
+        >
           Cancelled
         </span>
       );
     default:
       return (
-        <span className="px-2 py-0.5 rounded-full bg-neutral-800 border border-neutral-700 text-[10px] font-mono uppercase text-neutral-300">
+        <span
+          className={cn(
+            'px-2.5 py-0.5 rounded-full border text-[10px] font-mono uppercase font-medium',
+            isLight
+              ? 'bg-neutral-100 border-neutral-300 text-neutral-800'
+              : 'bg-neutral-800 border-neutral-700 text-neutral-300'
+          )}
+        >
           {status}
         </span>
       );
   }
 };
 
-export const getPaymentStatusBadge = (status: PaymentStatus) => {
+export const getPaymentStatusBadge = (status: PaymentStatus, isLight = useThemeStore.getState().theme === 'light') => {
   switch (status) {
     case 'PAID':
       return (
-        <span className="px-2 py-0.5 rounded-full bg-emerald-950/50 border border-emerald-700/40 text-[9px] font-mono uppercase text-emerald-400">
+        <span
+          className={cn(
+            'px-2.5 py-0.5 rounded-full border text-[9px] font-mono uppercase font-medium',
+            isLight
+              ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+              : 'bg-emerald-950/50 border-emerald-700/40 text-emerald-400'
+          )}
+        >
           Paid
         </span>
       );
     case 'FAILED':
       return (
-        <span className="px-2 py-0.5 rounded-full bg-rose-950/50 border border-rose-700/40 text-[9px] font-mono uppercase text-rose-400">
+        <span
+          className={cn(
+            'px-2.5 py-0.5 rounded-full border text-[9px] font-mono uppercase font-medium',
+            isLight
+              ? 'bg-rose-50 border-rose-300 text-rose-800'
+              : 'bg-rose-950/50 border-rose-700/40 text-rose-400'
+          )}
+        >
           Payment Failed
         </span>
       );
     case 'REFUNDED':
       return (
-        <span className="px-2 py-0.5 rounded-full bg-purple-950/50 border border-purple-700/40 text-[9px] font-mono uppercase text-purple-300">
+        <span
+          className={cn(
+            'px-2.5 py-0.5 rounded-full border text-[9px] font-mono uppercase font-medium',
+            isLight
+              ? 'bg-purple-50 border-purple-300 text-purple-800'
+              : 'bg-purple-950/50 border-purple-700/40 text-purple-300'
+          )}
+        >
           Refunded
         </span>
       );
     default:
       return (
-        <span className="px-2 py-0.5 rounded-full bg-amber-950/50 border border-amber-700/40 text-[9px] font-mono uppercase text-amber-400">
+        <span
+          className={cn(
+            'px-2.5 py-0.5 rounded-full border text-[9px] font-mono uppercase font-medium',
+            isLight
+              ? 'bg-amber-50 border-amber-300 text-amber-800'
+              : 'bg-amber-950/50 border-amber-700/40 text-amber-400'
+          )}
+        >
           Payment Pending
         </span>
       );
@@ -278,7 +357,12 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="pt-4 border-t border-neutral-800 flex items-center justify-between">
+        <div
+          className={cn(
+            'pt-4 border-t flex flex-wrap items-center justify-between gap-3',
+            useThemeStore.getState().theme === 'light' ? 'border-[#e8e4de]' : 'border-neutral-800'
+          )}
+        >
           <div className="flex items-center gap-2 text-[10px] text-neutral-500 uppercase tracking-widest">
             <ShieldCheck size={13} className="text-[#c9a87c]" />
             <span>Adwika Certified Authenticity</span>
@@ -294,12 +378,27 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
                   onClose();
                   onOpenCancelModal(order);
                 }}
-                className="text-rose-400 border-rose-900/60 hover:bg-rose-950/40 text-xs"
+                className={cn(
+                  'text-xs',
+                  useThemeStore.getState().theme === 'light'
+                    ? 'text-rose-700 border-rose-300 hover:bg-rose-50 hover:text-rose-800 hover:border-rose-400'
+                    : 'text-rose-400 border-rose-900/60 hover:bg-rose-950/40'
+                )}
               >
                 Cancel Order
               </Button>
             )}
-            <Button type="button" variant="filled" size="sm" onClick={onClose} className="text-xs">
+            <Button
+              type="button"
+              variant="filled"
+              size="sm"
+              onClick={onClose}
+              className={cn(
+                'text-xs',
+                useThemeStore.getState().theme === 'light' &&
+                  'bg-[#54382c] border-[#54382c] text-white hover:bg-[#3e271d] hover:text-white'
+              )}
+            >
               Close Receipt
             </Button>
           </div>

@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ProductCard } from '@/features/products';
 import { Product, CurrencyConfig, CategoryType } from '@/types';
-import { Filter } from 'lucide-react';
+import { Filter, Sparkles, ArrowRight } from 'lucide-react';
 import { productService } from '@/features/admin/services/product.service';
 import { useCategoryStore } from '@/stores';
 import { ApiErrorFallback } from '@/components/common/ApiErrorFallback';
@@ -34,6 +35,7 @@ export const CollectionShowcase: React.FC<CollectionShowcaseProps> = ({
   currency,
   onQuickView,
 }) => {
+  const navigate = useNavigate();
   const [filterMode, setFilterMode] = useState<CategoryType>(selectedCategory);
   const [liveProducts, setLiveProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -44,15 +46,35 @@ export const CollectionShowcase: React.FC<CollectionShowcaseProps> = ({
     if (!storeCategories || storeCategories.length === 0) {
       return DEFAULT_CATEGORY_TABS;
     }
-    return [
-      { label: 'ALL', value: 'ALL' },
-      ...storeCategories.map((c) => ({
-        label: c.title.toUpperCase(),
-        value: (c.id || c.categoryId?.toUpperCase() || c.title.toUpperCase()) as CategoryType,
-        badge: c.title.toUpperCase().includes('SAREE') ? 'COMING SOON' : undefined,
-      })),
-    ];
+    let seenSaree = false;
+    const mapped = storeCategories
+      .filter((c) => {
+        const upper = (c.title || '').toUpperCase();
+        const slug = (c.categoryId || '').toUpperCase();
+        const isSaree = upper.includes('SAREE') || slug.includes('SAREE');
+        if (!isSaree) return true;
+        if (seenSaree) return false;
+        seenSaree = true;
+        return true;
+      })
+      .map((c) => {
+        const upper = c.title.toUpperCase();
+        const isSaree = upper.includes('SAREE');
+        return {
+          label: isSaree ? 'SAREES' : upper,
+          value: (c.id || c.categoryId?.toUpperCase() || upper) as CategoryType,
+          badge: isSaree ? 'COMING SOON' : undefined,
+        };
+      });
+
+    return [{ label: 'ALL', value: 'ALL' }, ...mapped];
   }, [storeCategories]);
+
+  const activeTab = categoryTabs.find((t) => t.value === filterMode);
+  const isSareeSelected = Boolean(
+    activeTab?.label.toUpperCase().includes('SAREE') ||
+      String(filterMode).toUpperCase().includes('SAREE')
+  );
 
   const loadProducts = useCallback(async () => {
     setIsLoading(true);
@@ -167,54 +189,107 @@ export const CollectionShowcase: React.FC<CollectionShowcaseProps> = ({
           </div>
         </div>
 
-        {/* Error Fallback */}
-        {error && (
-          <ApiErrorFallback
-            compact
-            title="Collection Archive Disrupted"
-            message={error}
-            onRetry={loadProducts}
-            className="my-8"
-          />
-        )}
-
-        {/* Loading Skeleton */}
-        {isLoading && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="flex flex-col gap-3 animate-pulse">
-                <div className="aspect-[3/4] bg-neutral-900 border border-neutral-800" />
-                <div className="h-4 bg-neutral-900 w-3/4" />
-                <div className="h-3 bg-neutral-900 w-1/2" />
+        {/* Sarees Coming Soon Editorial UI */}
+        {isSareeSelected ? (
+          <div className="grid grid-cols-1 lg:grid-cols-12 border border-neutral-800/90 bg-[#121113] overflow-hidden animate-fadeIn">
+            <div className="lg:col-span-5 relative min-h-[300px] sm:min-h-[360px] bg-neutral-900 overflow-hidden">
+              <img
+                src="/images/hero-ivory-saree.jpg"
+                alt="Adwika Saree Edit Preview"
+                className="w-full h-full object-cover object-center"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+              <div className="absolute bottom-5 left-5">
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.25em] px-2.5 py-1 border border-white/30 bg-black/70 text-white backdrop-blur-sm">
+                  <Sparkles size={11} className="text-adwika-sand" />
+                  <span>Coming Soon</span>
+                </span>
               </div>
-            ))}
-          </div>
-        )}
+            </div>
 
-        {/* Garment Grid */}
-        {!isLoading && !error && (
-          filteredProducts.length === 0 ? (
-            <div className="text-center py-16 text-neutral-500 font-serif">
-              <p className="text-base text-neutral-400">No heirlooms currently in this category.</p>
-              <button
-                onClick={() => setFilterMode('ALL')}
-                className="mt-3 text-xs uppercase tracking-wider text-adwika-sand underline cursor-pointer"
-              >
-                View All Pieces
-              </button>
+            <div className="lg:col-span-7 p-8 sm:p-10 md:p-12 flex flex-col justify-center space-y-5">
+              <span className="text-[10px] uppercase tracking-[0.3em] text-adwika-sand font-medium">
+                Adwika Heritage Looms
+              </span>
+              <h3 className="font-serif text-2xl sm:text-3xl md:text-4xl uppercase tracking-wider text-neutral-100">
+                The Saree Edit
+              </h3>
+              <p className="text-sm text-neutral-400 leading-relaxed max-w-xl">
+                Our inaugural collection of handwoven tissue silks, Banarasi zari, and pure organza
+                drapes is currently being finished with master weavers. Stay tuned for the private
+                unveiling.
+              </p>
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => navigate('/saree')}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-xs uppercase tracking-widest bg-neutral-100 text-neutral-950 hover:bg-adwika-sand transition-colors font-medium cursor-pointer"
+                >
+                  <span>Preview Saree Edit</span>
+                  <ArrowRight size={13} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFilterMode('ALL')}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-xs uppercase tracking-widest border border-neutral-700 text-neutral-300 hover:border-neutral-400 hover:text-white transition-colors cursor-pointer"
+                >
+                  <span>View All Pieces</span>
+                </button>
+              </div>
             </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-              {filteredProducts.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  currency={currency}
-                  onQuickView={onQuickView}
-                />
-              ))}
-            </div>
-          )
+          </div>
+        ) : (
+          <>
+            {/* Error Fallback */}
+            {error && (
+              <ApiErrorFallback
+                compact
+                title="Collection Archive Disrupted"
+                message={error}
+                onRetry={loadProducts}
+                className="my-8"
+              />
+            )}
+
+            {/* Loading Skeleton */}
+            {isLoading && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                {[1, 2, 3, 4].map((i) => (
+                  <div key={i} className="flex flex-col gap-3 animate-pulse">
+                    <div className="aspect-[3/4] bg-neutral-900 border border-neutral-800" />
+                    <div className="h-4 bg-neutral-900 w-3/4" />
+                    <div className="h-3 bg-neutral-900 w-1/2" />
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Garment Grid */}
+            {!isLoading && !error && (
+              filteredProducts.length === 0 ? (
+                <div className="text-center py-16 text-neutral-500 font-serif">
+                  <p className="text-base text-neutral-400">No heirlooms currently in this category.</p>
+                  <button
+                    onClick={() => setFilterMode('ALL')}
+                    className="mt-3 text-xs uppercase tracking-wider text-adwika-sand underline cursor-pointer"
+                  >
+                    View All Pieces
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                  {filteredProducts.map((product) => (
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      currency={currency}
+                      onQuickView={onQuickView}
+                    />
+                  ))}
+                </div>
+              )
+            )}
+          </>
         )}
       </div>
     </section>

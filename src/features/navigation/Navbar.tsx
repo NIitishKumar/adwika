@@ -18,7 +18,7 @@ const DEFAULT_NAV_LINKS: { label: string; path: string; badge?: string }[] = [
   { label: 'SUITS', path: '/suits' },
   { label: 'CO-ORDS', path: '/coords' },
   { label: 'SHIRTS', path: '/shirts' },
-  { label: 'SAREES', path: '/sarees', badge: 'SOON' },
+  { label: 'SAREES', path: '/saree', badge: 'SOON' },
   { label: 'JOURNAL', path: '/journal' },
   { label: 'ABOUT', path: '/about' },
 ];
@@ -46,21 +46,34 @@ export const Navbar: React.FC<NavbarProps> = ({
       return DEFAULT_NAV_LINKS;
     }
 
-    const catLinks = categories.map((c) => {
-      const rawSlug = (c.categoryId || c.title).toLowerCase().replace(/[\s_]+/g, '-');
-      let path = `/category/${rawSlug}`;
-      if (rawSlug === 'kurtis' || rawSlug === 'kurti') path = '/kurtis';
-      else if (rawSlug === 'suits' || rawSlug === 'suit') path = '/suits';
-      else if (rawSlug === 'co-ords' || rawSlug === 'coords') path = '/coords';
-      else if (rawSlug === 'shirts' || rawSlug === 'shirt') path = '/shirts';
+    let seenSaree = false;
+    const catLinks = categories
+      .filter((c) => {
+        const title = (c.title || '').toLowerCase();
+        const slug = (c.categoryId || '').toLowerCase();
+        const isSaree = title.includes('saree') || slug.includes('saree');
+        if (!isSaree) return true;
+        if (seenSaree) return false;
+        seenSaree = true;
+        return true;
+      })
+      .map((c) => {
+        const rawSlug = (c.categoryId || c.title).toLowerCase().replace(/[\s_]+/g, '-');
+        let path = `/category/${rawSlug}`;
+        if (rawSlug === 'kurtis' || rawSlug === 'kurti') path = '/kurtis';
+        else if (rawSlug === 'suits' || rawSlug === 'suit') path = '/suits';
+        else if (rawSlug === 'co-ords' || rawSlug === 'coords') path = '/coords';
+        else if (rawSlug === 'shirts' || rawSlug === 'shirt') path = '/shirts';
+        else if (rawSlug === 'sarees' || rawSlug === 'saree') path = '/saree';
 
-      const upper = c.title ? c.title.toUpperCase() : 'COLLECTION';
-      return {
-        label: upper,
-        path,
-        badge: upper.includes('SAREE') ? 'SOON' : undefined,
-      };
-    });
+        const upper = c.title ? c.title.toUpperCase() : 'COLLECTION';
+        const isSaree = upper.includes('SAREE');
+        return {
+          label: isSaree ? 'SAREES' : upper,
+          path,
+          badge: isSaree ? 'SOON' : undefined,
+        };
+      });
 
     return [
       ...catLinks,

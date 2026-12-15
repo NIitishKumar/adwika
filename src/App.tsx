@@ -202,9 +202,10 @@ const AppContent: React.FC = () => {
               />
             }
           />
-          <Route path="/sarees" element={<SareesComingSoonPage />} />
-          <Route path="/category/sarees" element={<SareesComingSoonPage />} />
-          <Route path="/category/saree" element={<SareesComingSoonPage />} />
+          <Route path="/saree" element={<SareesComingSoonPage />} />
+          <Route path="/sarees" element={<Navigate to="/saree" replace />} />
+          <Route path="/category/sarees" element={<Navigate to="/saree" replace />} />
+          <Route path="/category/saree" element={<Navigate to="/saree" replace />} />
           <Route
             path="/category/:slug"
             element={

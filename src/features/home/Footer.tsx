@@ -68,7 +68,7 @@ export const Footer: React.FC = () => {
                 </button>
               </li>
               <li>
-                <button onClick={() => handleLink('/sarees')} className="hover:text-amber-200 transition-colors flex items-center gap-1.5">
+                <button onClick={() => handleLink('/saree')} className="hover:text-amber-200 transition-colors flex items-center gap-1.5">
                   <span>Sarees</span>
                   <span className="text-[8px] font-mono px-1 py-0.2 bg-amber-900/60 text-amber-300">Soon</span>
                 </button>

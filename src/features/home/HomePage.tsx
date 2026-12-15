@@ -50,7 +50,7 @@ export const HomePage: React.FC<HomePageProps> = ({
     } else if (norm === 'SHIRTS' || norm === 'SHIRT') {
       navigate('/shirts');
     } else if (norm === 'SAREES' || norm === 'SAREE') {
-      navigate('/sarees');
+      navigate('/saree');
     } else {
       const slug = raw.toLowerCase().replace(/[\s_]+/g, '-');
       navigate(`/category/${slug}`);
